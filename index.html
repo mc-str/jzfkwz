@@ -2194,16 +2194,18 @@
             document.addEventListener("keydown", e => { if (e.key !== "Escape") return;
                 document.querySelectorAll(".modal.show").forEach(el => closeModal(el));
                 tips.classList.remove("show"); });
-            window.addEventListener("load", () => {
-                renderLog();
+            function init() {
                 if (!window.logData) return;
+                renderLog();
                 if (!saved || saved !== window.logData.latestVersion) {
                     dot.classList.add("show");
                     setTimeout(() => { tipsV.textContent = window.logData.latestVersion;
                         tipsC.textContent = window.logData.logs[0].content.map(i => `· ${i.text} ${i.tag}`).join('；');
                         tips.classList.add("show"); }, 900);
                 }
-            });
+            }
+            window.__initUpdateLog = init;
+            window.addEventListener("load", () => { if (window.logData) window.__initUpdateLog(); });
         })();
         document.addEventListener("DOMContentLoaded", () => loadData(), { once: true });
         setInterval(updateRuntime, 30000);
@@ -2784,10 +2786,10 @@
                     window.logData = null;
                     const s = document.createElement("script");
                     let done = false;
-                    const finish = v => {
+                    const finish = (v, keepNew) => {
                         if (done) return; done = true;
                         clearTimeout(timer);
-                        window.logData = old;
+                        if (!keepNew) window.logData = old;
                         s.remove();
                         resolve(v);
                     };
@@ -2795,12 +2797,12 @@
                         const v = window.logData && typeof window.logData.latestVersion === "string"
                             ? window.logData.latestVersion
                             : null;
-                        finish(v);
+                        finish(v, v !== null);
                     };
-                    s.onerror = () => finish(null);
+                    s.onerror = () => finish(null, false);
                     s.src = "update-log.js?_=" + Date.now();
                     document.head.appendChild(s);
-                    const timer = setTimeout(() => finish(null), 3500);
+                    const timer = setTimeout(() => finish(null, false), 3500);
                 });
             }
 
@@ -2873,6 +2875,7 @@
                     toast.classList.add("show");
                     setTimeout(() => toast.classList.remove("show"), 2500);
                 }
+                if (typeof window.__initUpdateLog === "function") window.__initUpdateLog();
             };
 
             if (document.readyState !== "loading") boot();
