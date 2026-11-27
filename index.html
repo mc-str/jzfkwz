@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
     <meta name="theme-color" content="#F5F5F7" />
     <title>矩阵方块</title>
+    <link rel="icon" type="image/png" href="https://jzfkc.pages.dev/favicon.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
         :root {
@@ -46,13 +47,16 @@
             --scroll-thumb-hover: rgba(0, 0, 0, 0.32);
             --pet-mark: #6a6a6a;
             --ring-track: rgba(0, 0, 0, 0.08);
+            --gold: 214,196,162;
+            --gold-deep: 203,185,143;
+            --gold-text: #9c8a5c;
             --r-card: 22px;
             --r-icon: 12px;
             --r-pill: 999px;
             --curve: cubic-bezier(0.25, 0.46, 0.45, 0.94);
             --t: 0.28s;
         }
-        [data-theme="dark"] {
+        html[data-theme="dark"] {
             color-scheme: dark;
             --bg: #0d0d0f;
             --surface: #17171a;
@@ -91,48 +95,54 @@
             --scroll-thumb-hover: rgba(255, 255, 255, 0.32);
             --pet-mark: #6a6a6a;
             --ring-track: rgba(0, 0, 0, 0.08);
+            --gold: 216,184,122;
+            --gold-deep: 232,212,176;
+            --gold-text: #d8b87a;
         }
-        [data-theme="champagne"] {
+        html[data-theme="violet"] {
             color-scheme: light;
-            --bg: #faf7f2;
-            --surface: #fffdf9;
-            --ink: #2b2621;
-            --ink-2: #4a4239;
-            --muted: #9a8f80;
-            --muted-2: #b8ae9e;
-            --line: #efe7db;
-            --line-strong: #e0d5c4;
-            --line-soft: #f6f1e8;
-            --accent: #b8912f;
-            --tint: #f4ede2;
-            --tint-2: #ece2d3;
-            --on-ink: #fffdf9;
+            --bg: #f7f5fb;
+            --surface: #fdfcff;
+            --ink: #2a2440;
+            --ink-2: #454058;
+            --muted: #8f88a3;
+            --muted-2: #b3abc8;
+            --line: #e8e4f2;
+            --line-strong: #d8d1e8;
+            --line-soft: #f3f0fa;
+            --accent: #7c5fc9;
+            --tint: #f2eef9;
+            --tint-2: #e9e2f4;
+            --on-ink: #fdfcff;
             --ink-hover: #000000;
-            --dot: #d8cbba;
-            --sep: #ded3c3;
-            --float-bg: rgba(43, 38, 33, 0.86);
-            --on-float: #fffdf9;
+            --dot: #d3c9e6;
+            --sep: #d8d1e8;
+            --float-bg: rgba(42, 36, 64, 0.86);
+            --on-float: #fdfcff;
             --float-bg-hover: rgba(0, 0, 0, 0.94);
-            --on-float-track: rgba(255, 253, 249, 0.28);
-            --glass-bg-soft: rgba(255, 253, 249, 0.72);
-            --glass-border-hover: rgba(43, 38, 33, 0.2);
-            --float-border: rgba(90, 72, 45, 0.16);
-            --shadow-float: 0 2px 10px rgba(90, 72, 45, 0.08);
-            --glass-bg: rgba(255, 253, 249, 0.82);
+            --on-float-track: rgba(253, 252, 255, 0.28);
+            --glass-bg-soft: rgba(253, 252, 255, 0.72);
+            --glass-border-hover: rgba(42, 36, 64, 0.2);
+            --float-border: rgba(108, 80, 180, 0.16);
+            --shadow-float: 0 2px 10px rgba(108, 80, 180, 0.08);
+            --glass-bg: rgba(253, 252, 255, 0.82);
             --glass-border: rgba(255, 255, 255, 0.6);
-            --warn-bg: #2b2621;
-            --on-ink-soft: rgba(255, 253, 249, 0.78);
-            --on-ink-dim: rgba(255, 253, 249, 0.5);
-            --mask: rgba(43, 38, 33, 0.45);
-            --shadow-1: 0 2px 16px rgba(90, 72, 45, 0.05);
-            --shadow-2: 0 8px 28px rgba(90, 72, 45, 0.09);
-            --shadow-3: 0 24px 60px rgba(90, 72, 45, 0.16);
-            --scroll-thumb: rgba(90, 72, 45, 0.2);
-            --scroll-thumb-hover: rgba(90, 72, 45, 0.34);
-            --pet-mark: #6b6055;
-            --ring-track: rgba(90, 72, 45, 0.1);
+            --warn-bg: #2a2440;
+            --on-ink-soft: rgba(253, 252, 255, 0.78);
+            --on-ink-dim: rgba(253, 252, 255, 0.5);
+            --mask: rgba(42, 36, 64, 0.45);
+            --shadow-1: 0 2px 16px rgba(108, 80, 180, 0.05);
+            --shadow-2: 0 8px 28px rgba(108, 80, 180, 0.09);
+            --shadow-3: 0 24px 60px rgba(108, 80, 180, 0.16);
+            --scroll-thumb: rgba(108, 80, 180, 0.2);
+            --scroll-thumb-hover: rgba(108, 80, 180, 0.34);
+            --pet-mark: #6d6590;
+            --ring-track: rgba(108, 80, 180, 0.1);
+            --gold: 164,145,214;
+            --gold-deep: 124,95,196;
+            --gold-text: #6a52b8;
         }
-        [data-theme="glacier"] {
+        html[data-theme="glacier"] {
             color-scheme: light;
             --bg: #f2f5f9;
             --surface: #ffffff;
@@ -171,6 +181,9 @@
             --scroll-thumb-hover: rgba(24, 42, 64, 0.32);
             --pet-mark: #5f6b78;
             --ring-track: rgba(24, 42, 64, 0.1);
+            --gold: 74,127,181;
+            --gold-deep: 55,105,157;
+            --gold-text: #4a7fb5;
         }
         html.theme-anim,
         html.theme-anim *,
@@ -426,49 +439,48 @@
         }
         .products {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-            gap: 1.25rem;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
         }
         .product {
-            position: relative;
             display: flex;
-            gap: 1.1rem;
-            padding: 1.35rem;
-            background: var(--surface);
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1.5rem;
+            border: 1px solid transparent;
             border-radius: var(--r-card);
+            background:
+                linear-gradient(var(--surface), var(--surface)) padding-box,
+                linear-gradient(135deg,
+                    var(--line) 0%,
+                    var(--line) 72%,
+                    rgba(var(--gold), 0.4) 100%
+                ) border-box;
             box-shadow: var(--shadow-1);
             opacity: 0;
-            transform: translateY(12px);
+            transform: translateY(10px);
             transition: transform var(--t) var(--curve), opacity 0.4s var(--curve);
-        }
-        .product::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            box-shadow: var(--shadow-2);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity var(--t) var(--curve);
         }
         .product.show {
             opacity: 1;
             transform: translateY(0);
         }
         .product:hover {
-            transform: translateY(-2px);
-        }
-        .product:hover::after {
-            opacity: 1;
+            transform: translateY(-1px);
         }
         .product.touching {
             transform: scale(0.99) !important;
             transition: transform 0.1s var(--curve) !important;
         }
+        .product-main {
+            display: flex;
+            gap: 1.1rem;
+            align-items: flex-start;
+        }
         .product-icon {
-            flex: 0 0 64px;
-            width: 64px;
-            height: 64px;
+            flex: 0 0 58px;
+            width: 58px;
+            height: 58px;
             border-radius: var(--r-icon);
             overflow: hidden;
             background: var(--tint-2);
@@ -477,16 +489,16 @@
             justify-content: center;
         }
         .app-icon {
-            width: 64px;
-            height: 64px;
+            width: 58px;
+            height: 58px;
             display: block;
             object-fit: cover;
             border-radius: var(--r-icon);
         }
         .icon-placeholder {
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: 600;
-            color: var(--muted-2);
+            color: var(--muted);
         }
         .product-body {
             flex: 1;
@@ -495,31 +507,31 @@
         .product-name {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 1rem;
-            font-weight: 700;
+            gap: 0.55rem;
+            font-size: 1.06rem;
+            font-weight: 600;
             letter-spacing: -0.01em;
             color: var(--ink);
-            line-height: 1.45;
+            line-height: 1.5;
         }
         .badge-pill {
             flex: 0 0 auto;
-            font-size: 0.62rem;
+            font-size: 0.64rem;
             font-weight: 500;
-            letter-spacing: 0.04em;
-            color: var(--muted);
-            background: var(--tint);
-            padding: 0.1rem 0.45rem;
+            letter-spacing: 0.03em;
+            color: var(--gold-text);
+            background: rgba(var(--gold), 0.16);
+            padding: 0.14rem 0.5rem;
             border-radius: 6px;
         }
         .product-desc {
-            margin-top: 0.3rem;
-            font-size: 0.8rem;
-            color: var(--muted);
-            line-height: 1.65;
+            margin-top: 0.4rem;
+            font-size: 0.84rem;
+            color: var(--ink-2);
+            line-height: 1.75;
         }
         .product-foot {
-            margin-top: 1rem;
+            margin-top: auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -529,44 +541,62 @@
         .dl-btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.4rem;
-            padding: 0.42rem 1.05rem;
-            border: 1px solid var(--line);
+            padding: 0.52rem 1.25rem;
+            border: 1px solid transparent;
             border-radius: var(--r-pill);
-            background: transparent;
+            background:
+                linear-gradient(var(--surface), var(--surface)) padding-box,
+                linear-gradient(to right,
+                    var(--line) 0%,
+                    var(--line) 30%,
+                    rgba(var(--gold), 0.3) 55%,
+                    rgba(var(--gold), 0.52) 78%,
+                    rgba(var(--gold), 0.28) 100%
+                ) border-box;
             color: var(--ink);
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 500;
             font-family: inherit;
             line-height: 1.5;
             text-decoration: none;
             cursor: pointer;
-            transition: background var(--t) var(--curve), color var(--t) var(--curve), border-color var(--t) var(--curve);
+            transition: background var(--t) var(--curve);
         }
         .dl-btn:hover {
-            background: var(--ink);
-            border-color: var(--ink);
-            color: var(--on-ink);
+            background:
+                linear-gradient(var(--surface), var(--surface)) padding-box,
+                linear-gradient(to right,
+                    var(--line) 0%,
+                    var(--line) 30%,
+                    rgba(var(--gold-deep), 0.4) 55%,
+                    rgba(var(--gold-deep), 0.65) 78%,
+                    rgba(var(--gold-deep), 0.35) 100%
+                ) border-box;
+        }
+        .dl-btn:active {
+            transform: scale(0.99);
         }
         .dl-btn.disabled {
-            color: var(--muted-2);
+            background:
+                linear-gradient(var(--surface), var(--surface)) padding-box,
+                linear-gradient(var(--line), var(--line)) border-box;
+            color: var(--muted);
             cursor: not-allowed;
             pointer-events: none;
         }
         .dl-btn.busy {
-            background: var(--ink);
-            border-color: var(--ink);
-            color: var(--on-ink);
-        }
-        .dl-btn.busy:hover {
-            background: var(--ink-hover);
+            color: var(--gold-text);
+            cursor: default;
+            pointer-events: none;
         }
         .product-meta {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            font-size: 0.72rem;
-            color: var(--muted-2);
+            gap: 0.8rem;
+            font-size: 0.76rem;
+            color: var(--muted);
         }
         .version-dot {
             display: inline-flex;
@@ -1517,6 +1547,7 @@
             }
             .products {
                 grid-template-columns: 1fr;
+                gap: 1.25rem;
             }
             .disclaimer-text {
                 white-space: normal;
@@ -1547,6 +1578,9 @@
             animation: none;
             cursor: grabbing;
             box-shadow: inset 0 -10px 26px rgba(0, 0, 0, 0.13), inset 0 8px 18px rgba(255, 255, 255, 0.7);
+        }
+        html[data-theme="dark"] .pet {
+            filter: brightness(0.7) saturate(0.9);
         }
         @media (max-width:1000px) {
             .pet-dock {
@@ -1622,11 +1656,17 @@
             width: 172px;
             padding: 0.4rem;
             background: var(--glass-bg);
-            -webkit-backdrop-filter: blur(20px);
-            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(24px);
+            backdrop-filter: blur(24px);
             border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-3);
-            border-radius: 16px;
+            box-shadow:
+                var(--shadow-3),
+                12px 12px 32px rgba(0, 0, 0, 0.06),
+                -8px -8px 24px rgba(0, 0, 0, 0.05),
+                inset 16px 16px 36px -26px rgba(0, 0, 0, 0.12),
+                inset -16px -16px 36px -26px rgba(0, 0, 0, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            border-radius: 18px;
             opacity: 0;
             visibility: hidden;
             transform: translateY(-6px) scale(0.97);
@@ -1689,6 +1729,21 @@
         .theme-item.active .ck {
             opacity: 1;
             transform: scale(1);
+        }
+        html[data-theme="light"] .theme-item[data-theme="dark"] .nm {
+            color: #000000;
+        }
+        .theme-item[data-theme="violet"] .nm {
+            color: #7c5fc9;
+        }
+        .theme-item[data-theme="glacier"] .nm {
+            color: #4a7fb5;
+        }
+        html[data-theme="dark"] .theme-item[data-theme="violet"] .nm {
+            color: #a08ae0;
+        }
+        html[data-theme="dark"] .theme-item[data-theme="glacier"] .nm {
+            color: #7ba7d4;
         }
         @media (max-width:640px) {
             .theme-switch {
@@ -1980,7 +2035,7 @@
                 const meta = `<span>${p.download.size}</span>` + (p.download.enabled ? `<span class="version-dot">${p.download.version}</span>` :
                     "");
                 card.innerHTML =
-                    `${icon}<div class="product-body"><h3 class="product-name">${p.name}<span class="badge-pill">${p.badgeText}</span></h3><p class="product-desc">${p.desc}</p><div class="product-foot">${dl}<div class="product-meta">${meta}</div></div></div>`;
+                    `<div class="product-main">${icon}<div class="product-body"><h3 class="product-name">${p.name}<span class="badge-pill">${p.badgeText}</span></h3><p class="product-desc">${p.desc}</p></div></div><div class="product-foot">${dl}<div class="product-meta">${meta}</div></div>`;
                 box.appendChild(card);
             });
         }
@@ -2635,7 +2690,7 @@
         (function() {
             const THEMES = [{ id: "light", name: "极简白", bar: "#f5f5f7", sw: ["#f5f5f7", "#1d1d1f", "#c9a96e"] },
                 { id: "dark", name: "暗夜黑", bar: "#0d0d0f", sw: ["#0d0d0f", "#f2f2f4", "#d8b87a"] },
-                { id: "champagne", name: "香槟金", bar: "#faf7f2", sw: ["#faf7f2", "#2b2621", "#b8912f"] },
+                { id: "violet", name: "雾紫", bar: "#f7f5fb", sw: ["#f7f5fb", "#2a2440", "#7c5fc9"] },
                 { id: "glacier", name: "静谧蓝", bar: "#f2f5f9", sw: ["#f2f5f9", "#16202b", "#4a7fb5"] }
             ];
             const KEY = "siteTheme",
@@ -2668,7 +2723,7 @@
             function current() { const id = root.getAttribute("data-theme"); return THEMES.some(t => t.id === id) ? id :
                     "light"; }
 
-            function apply(id, animate) {
+            function apply(id, animate, persist) {
                 const t = THEMES.filter(x => x.id === id)[0] || THEMES[0];
                 if (animate) { root.classList.add("theme-anim");
                     clearTimeout(animTimer);
@@ -2678,12 +2733,21 @@
                 items.forEach(el => { const on = el.dataset.theme === t.id;
                     el.classList.toggle("active", on);
                     el.setAttribute("aria-checked", on ? "true" : "false"); });
-                try { localStorage.setItem(KEY, t.id); } catch (e) {}
+                if (persist !== false) { try { localStorage.setItem(KEY, t.id); } catch (e) {} }
             }
             let saved = null;
             try { saved = localStorage.getItem(KEY); } catch (e) {}
-            if (!THEMES.some(t => t.id === saved)) saved = "light";
-            apply(saved, false);
+            const mq = window.matchMedia("(prefers-color-scheme: dark)");
+            if (THEMES.some(t => t.id === saved)) {
+                apply(saved, false);
+            } else {
+                // 用户未手动选择时跟随系统深色模式；一旦手动选择即停止跟随
+                apply(mq.matches ? "dark" : "light", false, false);
+                mq.addEventListener("change", e => {
+                    if (localStorage.getItem(KEY)) return;
+                    apply(e.matches ? "dark" : "light", true, false);
+                });
+            }
 
             function setOpen(on) { wrap.classList.toggle("open", on);
                 btn.setAttribute("aria-expanded", on ? "true" : "false"); }
