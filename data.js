@@ -6,19 +6,19 @@ window.siteData = {
   },
   "products": [
     {
-      "name": "雪球T显生成器",
-      "desc": "编辑后可一键生成静态雪球菜单显示部分。",
+      "name": "雪球菜单生成器",
+      "desc": "编辑后可一键生成静态雪球菜单完整指令",
       "icon": "https://jzfkc.pages.dev/a1.png",
       "badge": "official",
       "badgeText": "正式版",
       "download": {
         "enabled": true,
-        "url": "https://jzfkc.pages.dev/雪球T显生成器_1.5.apk",
+        "url": "https://jzfkc.pages.dev/雪球菜单生成器_1.6.apk",
         "platform": "Android",
-        "version": "v1.5",
-        "size": "6.31 MB",
+        "version": "v1.6",
+        "size": "11.30 MB",
         "mode": "auto",
-        "filename": "雪球T显生成器_1.5.apk"
+        "filename": "雪球菜单生成器_1.6.apk"
       }
     },
     {
