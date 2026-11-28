@@ -50,6 +50,8 @@
             --gold: 214,196,162;
             --gold-deep: 203,185,143;
             --gold-text: #9c8a5c;
+            --off: 104,135,114;
+            --off-text: #5e7d6c;
             --r-card: 22px;
             --r-icon: 12px;
             --r-pill: 999px;
@@ -98,6 +100,8 @@
             --gold: 216,184,122;
             --gold-deep: 232,212,176;
             --gold-text: #d8b87a;
+            --off: 122,158,134;
+            --off-text: #93c2a4;
         }
         html[data-theme="violet"] {
             color-scheme: light;
@@ -141,6 +145,9 @@
             --gold: 164,145,214;
             --gold-deep: 124,95,196;
             --gold-text: #6a52b8;
+            --btt-g1: #cbbbf0;
+            --btt-g2: #a184e4;
+            --btt-g3: #7c5fc9;
         }
         html[data-theme="glacier"] {
             color-scheme: light;
@@ -184,6 +191,9 @@
             --gold: 74,127,181;
             --gold-deep: 55,105,157;
             --gold-text: #4a7fb5;
+            --btt-g1: #a9c6e3;
+            --btt-g2: #7ba6d0;
+            --btt-g3: #4a7fb5;
         }
         html.theme-anim,
         html.theme-anim *,
@@ -524,6 +534,10 @@
             padding: 0.14rem 0.5rem;
             border-radius: 6px;
         }
+        .badge-pill.badge-off {
+            color: var(--off-text);
+            background: rgba(var(--off), 0.16);
+        }
         .product-desc {
             margin-top: 0.4rem;
             font-size: 0.84rem;
@@ -656,8 +670,8 @@
             position: fixed;
             right: 22px;
             bottom: 22px;
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             padding: 0;
             border: none;
             border-radius: 50%;
@@ -687,11 +701,20 @@
         .back-to-top:active {
             transform: scale(0.94);
         }
+        .back-to-top:focus-visible {
+            outline: 2px solid var(--on-float);
+            outline-offset: 2px;
+        }
+        @supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+            .back-to-top {
+                background: #1d1d1f;
+            }
+        }
         .progress-ring {
             position: absolute;
             inset: 0;
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             transform: rotate(-90deg);
             pointer-events: none;
         }
@@ -702,11 +725,14 @@
         }
         .progress-ring-circle {
             fill: none;
-            stroke: var(--on-float);
+            stroke: url(#bttGoldGrad);
             stroke-width: 1.5;
             stroke-linecap: round;
             transition: stroke-dashoffset 0.1s linear;
         }
+        .btt-gs1 { stop-color: var(--btt-g1, #f9e29c); }
+        .btt-gs2 { stop-color: var(--btt-g2, #f5c242); }
+        .btt-gs3 { stop-color: var(--btt-g3, #c9962e); }
         .reward-btn {
             position: fixed;
             left: 22px;
@@ -1924,12 +1950,19 @@
         <div class="pet-progress__size" id="petSize">--</div>
         <div class="pet-progress__speed" id="petSpeed"></div>
     </div>
-    <button id="btt" class="back-to-top" title="回到顶部">
-        <svg class="progress-ring" viewBox="0 0 42 42" aria-hidden="true">
-            <circle class="progress-ring-track" cx="21" cy="21" r="19" />
-            <circle class="progress-ring-circle" id="prc" cx="21" cy="21" r="19" />
+    <button id="btt" class="back-to-top" title="回到顶部" aria-label="回到顶部">
+        <svg class="progress-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="bttGoldGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop class="btt-gs1" offset="0%" />
+                    <stop class="btt-gs2" offset="50%" />
+                    <stop class="btt-gs3" offset="100%" />
+                </linearGradient>
+            </defs>
+            <circle class="progress-ring-track" cx="22" cy="22" r="20" />
+            <circle class="progress-ring-circle" id="prc" cx="22" cy="22" r="20" />
         </svg>
-        <i class="fas fa-arrow-up"></i>
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
     </button>
     <div id="bw" class="browser-warning"><div class="warning-content">当前浏览器兼容性可能不佳，建议使用 Chrome、Edge 或 Safari 获得最佳体验。<button id="cw" class="warning-close" aria-label="关闭">&times;</button></div></div>
     <button id="rb" class="reward-btn"><i class="far fa-heart"></i> 赞赏支持</button>
@@ -1973,6 +2006,7 @@
     </div>
     <div class="cache-toast" id="cacheToast" role="status" aria-live="polite">已清理缓存</div>
     <script src="data.js" defer></script>
+    <script>window.__dataReady = new Promise(r => { window.__dataReadyResolve = r; });</script>
     <script src="update-log.js" defer></script>
     <script>
         const $ = id => document.getElementById(id);
@@ -2032,10 +2066,11 @@
                     `<div class="product-icon icon-placeholder">${p.name.charAt(0)}</div>`;
                 const dl = p.download.enabled ? `<button type="button" class="dl-btn" onclick="return startDownload(${i}, this, event);">下载 · ${p.download.platform}</button>` :
                     `<span class="dl-btn disabled">${p.download.version}</span>`;
+                const badge = p.download.enabled ? "badge-pill" : "badge-pill badge-off";
                 const meta = `<span>${p.download.size}</span>` + (p.download.enabled ? `<span class="version-dot">${p.download.version}</span>` :
                     "");
                 card.innerHTML =
-                    `<div class="product-main">${icon}<div class="product-body"><h3 class="product-name">${p.name}<span class="badge-pill">${p.badgeText}</span></h3><p class="product-desc">${p.desc}</p></div></div><div class="product-foot">${dl}<div class="product-meta">${meta}</div></div>`;
+                    `<div class="product-main">${icon}<div class="product-body"><h3 class="product-name">${p.name}<span class="${badge}">${p.badgeText}</span></h3><p class="product-desc">${p.desc}</p></div></div><div class="product-foot">${dl}<div class="product-meta">${meta}</div></div>`;
                 box.appendChild(card);
             });
         }
@@ -2092,7 +2127,12 @@
 
         function loadData() {
             const d = window.siteData;
-            if (!d) { $("pc").innerHTML = '<p class="load-error">数据加载失败，请检查 data.js</p>'; return; }
+            if (!d) { $("pc").innerHTML = '<p class="load-error">数据加载失败，请检查 data.js</p>';
+                if (window.__dataReadyResolve) {
+                    window.__dataReadyResolve();
+                    window.__dataReadyResolve = null;
+                }
+                return; }
             window.__products = d.products;
             renderDisclaimer(d);
             renderJumpCards(d.jumpCards);
@@ -2127,7 +2167,7 @@
         (function() {
             const btn = $("btt"),
                 ring = $("prc"),
-                R = 19,
+                R = 20,
                 C = 2 * Math.PI * R;
             ring.style.strokeDasharray = C;
             ring.style.strokeDashoffset = C;
@@ -2138,7 +2178,7 @@
                 if (should !== visible) { visible = should;
                     btn.classList.toggle("show", should); }
             });
-            btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+            btn.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             requestScrollUpdate();
         })();
         (function() {
@@ -2814,6 +2854,32 @@
                         await Promise.all(ks.map(k => caches.delete(k)));
                     }
                 } catch (e) {}
+                try {
+                    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+                        const regs = await navigator.serviceWorker.getRegistrations();
+                        await Promise.all(regs.map(r => r.unregister()));
+                    }
+                } catch (e) {}
+                // 强制拉取主数据与日志的最新副本，避免页面继续跑在旧缓存上
+                const t = "_=" + Date.now();
+                const s = document.createElement("script");
+                s.src = "data.js?" + t;
+                s.onload = () => {
+                    const u = document.createElement("script");
+                    u.src = "update-log.js?" + t;
+                    document.head.appendChild(u);
+                    s.remove();
+                    if (window.__dataReadyResolve) {
+                        window.__dataReadyResolve();
+                        window.__dataReadyResolve = null;
+                    }
+                };
+                s.onerror = () => { s.remove();
+                    if (window.__dataReadyResolve) {
+                        window.__dataReadyResolve();
+                        window.__dataReadyResolve = null; }
+                };
+                document.head.appendChild(s);
                 await new Promise(r => setTimeout(r, 700));
             };
 
@@ -2865,6 +2931,8 @@
                 const freshV = await fetchFreshVersion().catch(() => null);
                 setLabel("正在清理缓存");
                 await cleanup();
+                if (window.__dataReady) await window.__dataReady;
+                if (window.siteData) loadData();
                 setLabel("正在加载资源");
                 const probe = detectResources();
                 if (probe === null) await new Promise(r => setTimeout(r, RESOURCE_FALLBACK));
