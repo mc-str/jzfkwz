@@ -16,7 +16,7 @@ window.siteData = {
         "url": "https://jzfkc.pages.dev/雪球菜单生成器_1.6.apk",
         "platform": "Android",
         "version": "v1.6",
-        "size": "11.30 MB",
+        "size": "11.85 MB",
         "mode": "auto",
         "filename": "雪球菜单生成器_1.6.apk"
       }
