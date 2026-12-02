@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矩阵方块 · 站点状态监测</title>
+<style>
+:root {
+  --bg:#f4f5f8; --bg-soft:#eceef3; --bg-3:#e3e6ed;
+  --card:#ffffff; --card-2:#fafbfc;
+  --text:#12131a; --text-2:#4e5060; --muted:#888a99;
+  --border:#e6e7ee; --border-strong:#d3d5e0;
+  --accent:#166534;
+  --accent-soft:#e7f0ea;
+  --green:#128a52; --green-br:#19b368; --green-soft:#e4f6ec;
+  --yellow:#9a6c05; --yellow-br:#e0a521; --yellow-soft:#fdf2dd;
+  --red:#c62f27; --red-br:#ef4b41; --red-soft:#fdecea;
+  --shadow-s:0 1px 2px rgba(18,19,26,.06);
+  --shadow:0 1px 3px rgba(18,19,26,.08);
+  --shadow-l:0 4px 16px rgba(18,19,26,.12);
+  --radius:10px;
+  --radius-s:6px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.4,0,.2,1);
+}
+html[data-theme="dark"] {
+  --bg:#0c0d12; --bg-soft:#151721; --bg-3:#1d202b;
+  --card:#14161e; --card-2:#191c26;
+  --text:#eceef4; --text-2:#b0b3c2; --muted:#7c7f91;
+  --border:#232633; --border-strong:#313546;
+  --accent:#22c55e;
+  --accent-soft:#12261a;
+  --green:#3ddc88; --green-br:#3ddc88; --green-soft:#12291f;
+  --yellow:#f4bd3c; --yellow-br:#f4bd3c; --yellow-soft:#2b2314;
+  --red:#fb7b71; --red-br:#fb7b71; --red-soft:#2e1a19;
+  --shadow-s:0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 1px 3px rgba(0,0,0,.5);
+  --shadow-l:0 4px 16px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;}
+html,body{max-width:100%;overflow-x:clip;}
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+svg { flex-shrink:0; }
+button { font-family:inherit; }
+::selection { background:color-mix(in srgb,var(--accent) 26%,transparent); }
+*::-webkit-scrollbar{width:9px;height:9px;}
+*::-webkit-scrollbar-track{background:transparent;}
+*::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:6px;border:2px solid transparent;background-clip:content-box;}
+*::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box;border:2px solid transparent;}
+/* topbar */
+.topbar {
+  position:sticky; top:0; z-index:30;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:saturate(180%) blur(16px); -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner {
+  max-width:1060px; margin:0 auto; padding:11px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.brand { display:flex; align-items:center; gap:10px; min-width:0; }
+.logo { width:12px; height:12px; flex-shrink:0; border-radius:3px; background:var(--green-br); transition:background .4s var(--ease); }
+.brand .t { font-size:14.5px; font-weight:650; letter-spacing:.1px; white-space:nowrap; }
+.brand .s { color:var(--muted); font-size:11.5px; white-space:nowrap; }
+.icon-btn {
+  width:34px; height:34px; padding:0; border:1px solid var(--border); border-radius:8px;
+  background:var(--card); color:var(--text-2);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:border-color .2s var(--ease-io),color .2s var(--ease-io),transform .18s var(--ease);
+}
+.icon-btn:hover { border-color:var(--border-strong); color:var(--text); }
+.icon-btn:active { transform:scale(.94); }
+.icon-btn svg { width:15px; height:15px; }
+@media(max-width:560px){ .topbar-inner{padding:10px 12px;} .brand .s{display:none;} }
+.wrap { max-width:1060px; margin:0 auto; padding:18px 20px 0; }
+@media(max-width:560px){ .wrap{padding:14px 12px 0;} }
+/* card */
+.card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow); overflow:hidden; margin-bottom:14px; min-width:0;
+}
+.card-h {
+  padding:13px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  font-size:13.5px; font-weight:650; background:var(--card-2);
+}
+.ch-title { display:inline-flex; align-items:center; gap:8px; }
+.card-h .hint { font-size:11.5px; font-weight:400; color:var(--muted); }
+.card-b { padding:18px; min-width:0; }
+.card-b.tight { padding:10px 18px 14px; }
+/* hero */
+.hero {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:18px 20px; margin-bottom:14px;
+  display:flex; gap:20px; align-items:center; flex-wrap:wrap;
+}
+.hero-left { display:flex; gap:14px; align-items:center; flex:1 1 260px; min-width:0; }
+.orb {
+  width:52px; height:52px; border-radius:14px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--bg-soft); color:var(--muted); border:1px solid var(--border);
+  transition:background .5s var(--ease),color .5s var(--ease),border-color .5s var(--ease);
+}
+.orb svg { width:24px; height:24px; }
+.orb.up{background:var(--green-soft);color:var(--green-br);border-color:transparent;}
+.orb.slow{background:var(--yellow-soft);color:var(--yellow-br);border-color:transparent;}
+.orb.down{background:var(--red-soft);color:var(--red-br);border-color:transparent;}
+.hero-meta{min-width:0;}
+.hero-meta .t { font-size:19px; font-weight:680; letter-spacing:-.2px; line-height:1.25; }
+.hero-meta .u { font-size:12px; color:var(--muted); margin-top:3px; word-break:break-all; font-variant-numeric:tabular-nums; }
+.tags { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.tag {
+  padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:550;
+  background:var(--bg-soft); color:var(--text-2); border:1px solid var(--border);
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+  transition:background .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease);
+}
+.tag.up{background:var(--green-soft);color:var(--green);border-color:transparent;}
+.tag.slow{background:var(--yellow-soft);color:var(--yellow);border-color:transparent;}
+.tag.down{background:var(--red-soft);color:var(--red);border-color:transparent;}
+.hero-right { display:flex; gap:0; flex-shrink:0; padding-left:20px; border-left:1px solid var(--border); }
+.kv { text-align:right; padding:0 18px; min-width:0; }
+.kv:first-child{padding-left:0;} .kv:last-child{padding-right:0;}
+.kv + .kv { border-left:1px solid var(--border); }
+.kv .v { font-size:23px; font-weight:680; line-height:1.15; letter-spacing:-.5px; font-family:'SF Mono',ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; transition:color .4s var(--ease); }
+.kv .v.g{color:var(--green);} .kv .v.y{color:var(--yellow);} .kv .v.r{color:var(--red);}
+.kv .k { font-size:11px; color:var(--muted); margin-top:4px; white-space:nowrap; }
+@media(max-width:880px){
+  .hero{padding:16px;}
+  .hero-right{width:100%;border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px;justify-content:space-between;gap:6px;}
+  .kv{text-align:left;padding:0 10px;} .kv:first-child{padding-left:0;} .kv + .kv{border-left:1px solid var(--border);}
+  .kv .v{font-size:19px;}
+}
+@media(max-width:420px){ .kv .v{font-size:16px;} .kv .k{font-size:10px;} }
+/* matrix */
+.matrix { display:flex; gap:3px; align-items:stretch; height:34px; min-width:0; }
+.mx-cell {
+  flex:1 1 0; min-width:2px; border-radius:2px;
+  background:var(--bg-soft); border:1px solid var(--border);
+  transition:background .5s var(--ease),border-color .5s var(--ease),filter .18s var(--ease-io);
+  position:relative;
+}
+.mx-cell.g { background:var(--green-br); border-color:transparent; cursor:pointer; }
+.mx-cell.y { background:var(--yellow-br); border-color:transparent; cursor:pointer; }
+.mx-cell.r { background:var(--red-br); border-color:transparent; cursor:pointer; }
+.mx-cell.g:hover,.mx-cell.y:hover,.mx-cell.r:hover { filter:brightness(1.14); }
+.mx-cell.last { box-shadow:0 0 0 2px color-mix(in srgb,var(--green-br) 45%,transparent); }
+.matrix-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-top:11px; font-size:11px; color:var(--muted); flex-wrap:wrap;
+  font-variant-numeric:tabular-nums;
+}
+.mx-legend { display:flex; gap:12px; flex-wrap:wrap; }
+.mx-legend span { display:inline-flex; align-items:center; gap:5px; }
+.sw { width:9px; height:9px; border-radius:2px; display:inline-block; }
+.sw.g{background:var(--green-br);} .sw.y{background:var(--yellow-br);} .sw.r{background:var(--red-br);} .sw.n{background:var(--bg-soft);border:1px solid var(--border);}
+#mxtip {
+  position:fixed; z-index:80; pointer-events:none; display:none;
+  background:var(--text); color:var(--bg); padding:6px 10px; border-radius:6px;
+  font-size:11.5px; line-height:1.45; white-space:nowrap; box-shadow:var(--shadow-l);
+  font-family:'SF Mono',ui-monospace,Consolas,monospace;
+  opacity:0; transform:translateY(3px);
+  transition:opacity .16s var(--ease),transform .16s var(--ease);
+}
+#mxtip.show { opacity:1; transform:none; }
+html[data-theme="dark"] #mxtip { background:#f2f3f8; color:#101118; }
+@media(max-width:560px){ .matrix{height:26px;gap:2px;} .mx-cell{border-radius:2px;} }
+/* toolbar */
+.toolbar {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:11px 16px; display:flex; align-items:center; gap:9px 16px; flex-wrap:wrap;
+  margin-bottom:14px; font-size:12px; color:var(--muted); box-shadow:var(--shadow-s);
+}
+.toolbar .item { display:flex; align-items:center; gap:5px; white-space:nowrap; }
+.toolbar .item b { color:var(--text); font-weight:650; font-variant-numeric:tabular-nums; }
+.toolbar .sep { width:1px; height:14px; background:var(--border); flex-shrink:0; }
+.live { display:flex; align-items:center; gap:7px; color:var(--green); font-weight:650; font-size:12.5px; }
+.live i { width:7px; height:7px; border-radius:50%; background:currentColor; font-style:normal; position:relative; }
+.live i::after { content:''; position:absolute; inset:0; border-radius:50%; background:currentColor; animation:ping 2.4s cubic-bezier(0,0,.2,1) infinite; will-change:transform,opacity; }
+@keyframes ping { 0%{transform:scale(1);opacity:.6} 70%,100%{transform:scale(2.6);opacity:0} }
+@media(max-width:560px){ .toolbar{padding:10px 13px;gap:7px 12px;} .toolbar .sep{display:none;} }
+/* recover */
+.recover {
+  display:none; align-items:center; gap:11px;
+  background:var(--green-soft); color:var(--green);
+  border:1px solid color-mix(in srgb,var(--green) 22%,transparent);
+  border-radius:var(--radius); padding:13px 17px; margin-bottom:14px; font-size:13px;
+  box-shadow:var(--shadow-s);
+}
+.recover.show { display:flex; animation:slideIn .38s var(--ease); }
+.recover svg { width:18px; height:18px; }
+.recover b { font-weight:680; }
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* views */
+.views {
+  display:flex; gap:3px; background:var(--bg-soft); border:1px solid var(--border);
+  border-radius:9px; padding:4px; margin-bottom:14px; overflow-x:auto; position:relative;
+  scrollbar-width:none;
+}
+.views::-webkit-scrollbar{display:none;}
+.views-ind {
+  position:absolute; top:4px; bottom:4px; left:4px; width:0; border-radius:6px;
+  background:var(--card); box-shadow:var(--shadow-s); border:1px solid var(--border);
+  transition:transform .32s var(--ease),width .32s var(--ease);
+  pointer-events:none; z-index:0; will-change:transform,width;
+}
+.view {
+  flex:1; min-width:fit-content; white-space:nowrap; position:relative; z-index:1;
+  padding:7px 13px; border:0; border-radius:6px; cursor:pointer; background:transparent;
+  color:var(--text-2); font-size:12.5px; font-weight:550; transition:color .22s var(--ease-io);
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+.view:hover { color:var(--text); }
+.view.on { color:var(--text); font-weight:650; }
+.view .n {
+  font-size:10.5px; padding:1px 6px; border-radius:5px; min-width:20px; text-align:center;
+  background:var(--bg-3); color:var(--muted); font-variant-numeric:tabular-nums;
+  transition:background .25s var(--ease-io),color .25s var(--ease-io);
+}
+.view.on .n { background:var(--accent-soft); color:var(--accent); }
+.view .n.alert { background:var(--red-soft); color:var(--red); animation:blink 1.6s ease-in-out infinite; }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+/* panel 入场：淡入上滑 + 卡片错峰 */
+.panel { display:none; }
+.panel.on { display:block; }
+.panel.on > .card { animation:cardIn .42s var(--ease) backwards; }
+.panel.on > .card:nth-child(2) { animation-delay:.05s; }
+.panel.on > .card:nth-child(3) { animation-delay:.1s; }
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* stats */
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.stat {
+  background:var(--card-2); border:1px solid var(--border); border-radius:var(--radius-s);
+  padding:13px 14px; min-width:0; transition:border-color .22s var(--ease-io);
+}
+.stat:hover { border-color:var(--border-strong); }
+.stat .k { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stat .v { font-size:21px; font-weight:680; margin-top:5px; letter-spacing:-.4px; line-height:1.15; font-family:'SF Mono',ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; transition:color .35s var(--ease); }
+.stat .v small { font-size:11px; font-weight:400; color:var(--muted); margin-left:3px; letter-spacing:0; }
+.stat .v.g{color:var(--green);} .stat .v.y{color:var(--yellow);} .stat .v.r{color:var(--red);}
+@media(max-width:700px){ .stat-grid{grid-template-columns:repeat(2,1fr);} }
+@media(max-width:340px){ .stat-grid{grid-template-columns:1fr;} }
+/* chart */
+.chart-box { position:relative; min-width:0; }
+#chart { display:block; width:100%; height:230px; touch-action:pan-y; }
+.chart-legend { display:flex; gap:13px; flex-wrap:wrap; font-size:11px; color:var(--muted); font-weight:400; }
+.chart-legend span{display:inline-flex;align-items:center;}
+.chart-legend i { display:inline-block; width:14px; height:2.5px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+.chart-legend i.dash { background-image:linear-gradient(90deg,currentColor 45%,transparent 45%); background-size:5px 2.5px; height:2.5px; }
+.chart-tip {
+  position:absolute; inset:0; display:none; flex-direction:column; gap:8px;
+  align-items:center; justify-content:center; color:var(--muted); font-size:12.5px;
+  text-align:center; padding:0 20px;
+}
+.chart-tip .sk { width:150px; height:52px; border-radius:8px; background:linear-gradient(100deg,var(--bg-soft) 30%,var(--bg-3) 50%,var(--bg-soft) 70%); background-size:220% 100%; animation:shim 1.8s linear infinite; }
+@keyframes shim{to{background-position:-220% 0}}
+#chartHover {
+  position:absolute; z-index:5; pointer-events:none; display:none;
+  background:var(--card); border:1px solid var(--border-strong); border-radius:8px;
+  box-shadow:var(--shadow-l); padding:8px 11px; font-size:11.5px; line-height:1.6;
+  white-space:nowrap; font-family:'SF Mono',ui-monospace,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  opacity:0; transform:translateY(3px);
+  transition:opacity .15s var(--ease),transform .15s var(--ease);
+}
+#chartHover.show { opacity:1; transform:none; }
+#chartHover .hh{font-weight:680;font-size:12px;}
+#chartHover .hm2{color:var(--muted);}
+/* bars */
+.bars { display:flex; flex-direction:column; gap:11px; }
+.bar-row { display:flex; align-items:center; gap:11px; font-size:12px; min-width:0; }
+.bar-row .lb { width:110px; flex-shrink:0; color:var(--text-2); font-weight:550; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bar-row .track { flex:1; min-width:40px; height:9px; background:var(--bg-soft); border-radius:4px; overflow:hidden; }
+.bar-row .fill { display:block; height:100%; border-radius:4px; transition:width .75s var(--ease); }
+.bar-row .num { width:110px; flex-shrink:0; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+.empty-hint { color:var(--muted); font-size:12.5px; padding:20px 0; text-align:center; }
+.empty-hint::before { content:'—'; margin-right:7px; opacity:.5; }
+/* spans */
+.spans { display:flex; flex-direction:column; gap:7px; }
+.span-row {
+  display:flex; align-items:center; gap:11px; font-size:12.5px; min-width:0;
+  padding:10px 13px; border-radius:var(--radius-s); background:var(--card-2); border:1px solid var(--border);
+  transition:border-color .22s var(--ease-io);
+}
+.span-row:hover{border-color:var(--border-strong);}
+.span-row .dot2 { width:8px; height:8px; border-radius:2px; flex-shrink:0; background:var(--border-strong); }
+.span-row .d1 { font-weight:650; font-size:12.5px; min-width:32px; }
+.span-row .d2 { color:var(--muted); font-size:11.5px; font-variant-numeric:tabular-nums; }
+.span-row .d3 { margin-left:auto; font-weight:650; flex-shrink:0; font-variant-numeric:tabular-nums; }
+.span-row.down { background:var(--red-soft); border-color:transparent; }
+.span-row.down .dot2{background:var(--red-br);}
+.span-row.down .d1,.span-row.down .d3{color:var(--red);}
+.span-row.up .dot2{background:var(--green-br);}
+.span-row.up .d1{color:var(--green);}
+@media(max-width:480px){ .span-row{gap:8px;padding:9px 11px;} .span-row .d2{font-size:11px;} }
+/* logs */
+.log-acts { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.mini {
+  padding:0 11px; height:28px; border:1px solid var(--border); border-radius:6px;
+  background:var(--card); color:var(--text-2); font-size:12px; cursor:pointer;
+  transition:border-color .2s var(--ease-io),color .2s var(--ease-io),background .2s var(--ease-io),transform .15s var(--ease);
+  font-weight:550; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+}
+.mini:hover { border-color:var(--border-strong); color:var(--text); }
+.mini:active { transform:scale(.97); }
+.mini.on { background:var(--accent); border-color:transparent; color:#fff; }
+.logs { max-height:540px; overflow-y:auto; scroll-behavior:smooth; }
+.logs .day-sep {
+  position:sticky; top:0; z-index:2; padding:6px 18px; color:var(--muted);
+  font-weight:600; font-size:11px; letter-spacing:.4px;
+  background:color-mix(in srgb,var(--bg-soft) 92%,transparent);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border); border-top:1px solid var(--border);
+}
+.log {
+  display:flex; align-items:flex-start; gap:11px; padding:9px 18px;
+  border-bottom:1px solid var(--border); font-size:12.5px; transition:background .2s var(--ease-io);
+  animation:logIn .32s var(--ease);
+}
+@keyframes logIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.log:last-child { border-bottom:0; }
+.log:hover { background:var(--card-2); }
+.log.hide { display:none; }
+.log .t { color:var(--muted); flex-shrink:0; font-size:11.5px; padding-top:.5px; font-variant-numeric:tabular-nums; }
+.log .d { width:7px; height:7px; border-radius:50%; margin-top:7px; flex-shrink:0; background:var(--border-strong); }
+.log .d.g{background:var(--green-br);} .log .d.y{background:var(--yellow-br);} .log .d.r{background:var(--red-br);}
+.log .m { flex:1; word-break:break-word; min-width:0; color:var(--text-2); }
+.log .m strong { font-weight:650; color:var(--text); }
+.log.r{background:color-mix(in srgb,var(--red-soft) 45%,transparent);}
+.log.r .m strong{color:var(--red);}
+.log.y .m strong{color:var(--yellow);}
+.log.g .m strong{color:var(--green);}
+@media(max-width:560px){ .log{padding:8px 12px;gap:8px;} .logs .day-sep{padding:6px 12px;} }
+/* kv-list */
+.kv-list { display:flex; flex-direction:column; min-width:0; }
+.kv-row {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:10px 2px; border-bottom:1px solid var(--border); font-size:12.5px; min-width:0;
+}
+.kv-row:last-child { border-bottom:0; }
+.kv-row .kk { color:var(--text-2); flex-shrink:0; min-width:0; }
+.kv-row .vv { font-weight:600; text-align:right; word-break:break-word; font-variant-numeric:tabular-nums; }
+.foot { text-align:center; color:var(--muted); font-size:11px; padding:6px 0 26px; }
+/* toast */
+#toasts { position:fixed; right:16px; bottom:16px; z-index:90; display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+.toast {
+  background:var(--card); border:1px solid var(--border-strong); border-radius:9px;
+  box-shadow:var(--shadow-l); padding:11px 15px; font-size:12.5px; max-width:300px; line-height:1.5;
+  animation:tIn .34s var(--ease);
+  transition:opacity .3s var(--ease-io),transform .3s var(--ease);
+}
+@keyframes tIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media(max-width:620px){ #toasts{left:12px;right:12px;align-items:stretch;} .toast{max-width:none;} }
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div class="t">矩阵方块</div>
+        <div class="s">站点状态监测</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" onclick="cycleTheme()" title="切换主题">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="wrap">
+  <!-- hero -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="orb" id="sDot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div class="hero-meta">
+        <div class="t" id="tgState">等待首次检测</div>
+        <div class="u">https://jzfk.eu.cc/</div>
+        <div class="tags">
+          <span class="tag" id="tgCode">HTTP --</span>
+          <span class="tag" id="tgMs">-- ms</span>
+          <span class="tag" id="tgAgo">尚未检测</span>
+          <span class="tag" id="tgSince">在线时长 --</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="kv"><div class="v" id="mAvg">--</div><div class="k">平均延迟 ms</div></div>
+      <div class="kv"><div class="v" id="mMin">--</div><div class="k">最低延迟 ms</div></div>
+      <div class="kv"><div class="v" id="mMax">--</div><div class="k">最高延迟 ms</div></div>
+      <div class="kv"><div class="v" id="mUp">--</div><div class="k">可用率</div></div>
+    </div>
+  </div>
+  <!-- matrix -->
+  <div class="card">
+    <div class="card-h">
+      <span class="ch-title">矩阵方块</span>
+      <span class="hint">最近 60 次检测记录，悬停查看详情</span>
+    </div>
+    <div class="card-b">
+      <div class="matrix" id="matrix"></div>
+      <div class="matrix-foot">
+        <span id="mxStart">--:--:--</span>
+        <div class="mx-legend">
+          <span><i class="sw g"></i>正常</span>
+          <span><i class="sw y"></i>缓慢</span>
+          <span><i class="sw r"></i>离线</span>
+          <span><i class="sw n"></i>待检测</span>
+        </div>
+        <span id="mxEnd">--:--:--</span>
+      </div>
+    </div>
+  </div>
+  <!-- toolbar -->
+  <div class="toolbar">
+    <div class="live"><i></i><span>监测运行中</span></div>
+    <div class="sep"></div>
+    <div class="item">检测间隔 <b>10 秒</b></div>
+    <div class="item">超时阈值 <b>10 秒</b></div>
+    <div class="item">缓慢判定 <b>2 秒</b></div>
+    <div class="sep"></div>
+    <div class="item">累计检测 <b id="tbTotal">0</b> 次</div>
+    <div class="item">最近检测 <b id="tbLast">--</b></div>
+    <div class="item">运行时长 <b id="stRun">0 分钟</b></div>
+  </div>
+  <!-- recover -->
+  <div class="recover" id="recover">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <div id="recoverTxt"></div>
+  </div>
+  <!-- views -->
+  <div class="views" id="views">
+    <div class="views-ind" id="viewsInd"></div>
+    <button class="view on" id="vOverview" onclick="setView('overview')">总览</button>
+    <button class="view" id="vTrend" onclick="setView('trend')">延迟趋势<span class="n" id="nTrend">0</span></button>
+    <button class="view" id="vToday" onclick="setView('today')">今日<span class="n" id="nToday">0</span></button>
+    <button class="view" id="vDist" onclick="setView('dist')">状态分布</button>
+    <button class="view" id="vLog" onclick="setView('log')">检测日志<span class="n" id="nLog">0</span></button>
+  </div>
+  <!-- overview -->
+  <div class="panel on" id="pOverview">
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">统计概览</span>
+        <span class="hint">数据自动保存于本地</span>
+      </div>
+      <div class="card-b">
+        <div class="stat-grid">
+          <div class="stat"><div class="k">总检测次数</div><div class="v" id="vTotal">0</div></div>
+          <div class="stat"><div class="k">成功</div><div class="v" id="vOk" style="color:var(--green)">0</div></div>
+          <div class="stat"><div class="k">失败</div><div class="v" id="vFail" style="color:var(--green)">0</div></div>
+          <div class="stat"><div class="k">连续失败</div><div class="v" id="vStreak">0</div></div>
+          <div class="stat"><div class="k">P50 延迟</div><div class="v" id="vP50">--<small>ms</small></div></div>
+          <div class="stat"><div class="k">P95 延迟</div><div class="v" id="vP95">--<small>ms</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">最近状态变化</span>
+        <span class="hint">故障发生时间及持续时长</span>
+      </div>
+      <div class="card-b">
+        <div class="spans" id="spans"><div class="empty-hint">运行期间未发生中断</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- trend -->
+  <div class="panel" id="pTrend">
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">响应时间趋势<span class="hint" style="margin-left:8px">最近 60 次</span></span>
+        <div class="chart-legend">
+          <span><i style="background:var(--accent)"></i>正常</span>
+          <span><i style="background:var(--red-br)"></i>失败 / 超时</span>
+          <span style="color:var(--yellow-br)"><i class="dash"></i>缓慢阈值 2000ms</span>
+        </div>
+      </div>
+      <div class="card-b chart-box">
+        <canvas id="chart"></canvas>
+        <div class="chart-tip" id="chartTip"><div class="sk"></div>暂无数据，等待首轮检测完成</div>
+        <div id="chartHover"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">检测结果明细</span>
+        <span class="hint">按时间倒序排列</span>
+      </div>
+      <div class="card-b tight">
+        <div class="kv-list" id="trendList"><div class="empty-hint">暂无数据，等待首轮检测完成</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- today -->
+  <div class="panel" id="pToday">
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">今日概览<span class="hint" id="dayHint" style="margin-left:8px">每日 00:00 重新统计</span></span>
+      </div>
+      <div class="card-b">
+        <div class="stat-grid">
+          <div class="stat"><div class="k">今日检测</div><div class="v" id="dTotal">0</div></div>
+          <div class="stat"><div class="k">今日离线</div><div class="v" id="dFail">0</div></div>
+          <div class="stat"><div class="k">最长在线</div><div class="v" id="dUp">--<small>分钟</small></div></div>
+          <div class="stat"><div class="k">最长离线</div><div class="v" id="dDown">--<small>分钟</small></div></div>
+          <div class="stat"><div class="k">今日可用率</div><div class="v" id="dRate">--</div></div>
+          <div class="stat"><div class="k">今日平均延迟</div><div class="v" id="dAvg">--<small>ms</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">今日时段明细</span>
+        <span class="hint">在线与离线时段的持续时长</span>
+      </div>
+      <div class="card-b">
+        <div class="spans" id="daySpans"><div class="empty-hint">今日暂无离线记录</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- dist -->
+  <div class="panel" id="pDist">
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">HTTP 状态分布</span>
+        <span class="hint">本次会话全部记录</span>
+      </div>
+      <div class="card-b"><div class="bars" id="codeBars"><div class="empty-hint">暂无数据，等待首轮检测完成</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">延迟分布</span>
+        <span class="hint">仅统计成功请求</span>
+      </div>
+      <div class="card-b"><div class="bars" id="latBars"><div class="empty-hint">暂无成功请求记录</div></div></div>
+    </div>
+  </div>
+  <!-- log -->
+  <div class="panel" id="pLog">
+    <div class="card">
+      <div class="card-h">
+        <span class="ch-title">检测日志</span>
+        <div class="log-acts">
+          <button class="mini on" id="fAll" onclick="setFilter('all')">全部</button>
+          <button class="mini" id="fFail" onclick="setFilter('fail')">仅异常</button>
+          <button class="mini" onclick="clearHist()">清空记录</button>
+        </div>
+      </div>
+      <div class="logs" id="logs">
+        <div class="log"><span class="t">--:--:--</span><span class="d"></span><span class="m">初始化完成，即将开始首次检测</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">数据自动保存于本地浏览器，刷新页面不会丢失</div>
+</div>
+<div id="mxtip"></div>
+<div id="toasts"></div>
+<script>
+/* ===== 固定配置 ===== */
+const TARGET = 'https://jzfk.eu.cc/';
+const INTERVAL = 10000, MAX = 60, TIMEOUT = 10000, SLOW = 2000, STREAK_LIMIT = 3;
+const LSH = 'jzfk_monitor_hist';
+
+let timer = null, t0_run = Date.now();
+let hist = [], okN = 0, failN = 0, streak = 0;
+let logs = [];
+let filter = 'all', view = 'overview';
+let day = { key: null, total: 0, fail: 0, msSum: 0, upSpans: [], downSpans: [], segStart: null, segUp: null };
+let wasDown = false, downSince = null, curUpSince = null;
+let changes = [], dayChips = [];
+const titleBase = document.title;
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const hms = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const dur = mins => mins >= 60 ? (mins / 60).toFixed(1) + ' 小时' : Math.round(mins) + ' 分钟';
+const rt = t => Math.round((performance.now() - t) * 10) / 10;
+
+/* ===== 持久化 ===== */
+function clearHist() { try { localStorage.removeItem(LSH); } catch (e) {} location.reload(); }
+function saveHist() {
+  try {
+    localStorage.setItem(LSH, JSON.stringify({
+      hist, okN, failN, streak, logs: logs.slice(-90),
+      day, changes, dayChips, t0_run,
+      downState: { wasDown, downSince, curUpSince }
+    }));
+  } catch (e) {}
+}
+function loadHist() {
+  let d;
+  try { d = JSON.parse(localStorage.getItem(LSH) || 'null'); } catch (e) {}
+  if (!d) return;
+  hist = Array.isArray(d.hist) ? d.hist : [];
+  okN = d.okN || 0; failN = d.failN || 0; streak = d.streak || 0;
+  logs = Array.isArray(d.logs) ? d.logs : [];
+  if (d.day && d.day.key) day = d.day;
+  changes = Array.isArray(d.changes) ? d.changes : [];
+  dayChips = Array.isArray(d.dayChips) ? d.dayChips : [];
+  t0_run = d.t0_run || Date.now();
+  if (d.downState) { wasDown = !!d.downState.wasDown; downSince = d.downState.downSince; curUpSince = d.downState.curUpSince; }
+  rebuildLogs();
+}
+
+/* ===== 标签页 ===== */
+const VIEWS = ['overview', 'trend', 'today', 'dist', 'log'];
+function setView(v) {
+  view = v;
+  VIEWS.forEach(k => {
+    $('p' + k[0].toUpperCase() + k.slice(1)).classList.toggle('on', k === v);
+    $('v' + k[0].toUpperCase() + k.slice(1)).classList.toggle('on', k === v);
+  });
+  moveInd();
+  if (v === 'trend') requestAnimationFrame(draw);
+}
+function moveInd() {
+  const b = $('v' + view[0].toUpperCase() + view.slice(1)), ind = $('viewsInd');
+  if (!b || !ind) return;
+  ind.style.width = b.offsetWidth + 'px';
+  ind.style.transform = 'translateX(' + (b.offsetLeft - 4) + 'px)';
+}
+
+/* ===== 主题 ===== */
+const THEMES = ['auto', 'light', 'dark'];
+const ICONS = [
+  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.6M12 19.9v2.6M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M1.5 12h2.6M19.9 12h2.6M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"/>',
+  '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+];
+let ti = 0;
+function applyTheme() {
+  const t = THEMES[ti];
+  if (t === 'auto') {
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } else document.documentElement.setAttribute('data-theme', t);
+  $('themeIcon').innerHTML = ICONS[ti];
+  draw();
+}
+function cycleTheme() { ti = (ti + 1) % THEMES.length; applyTheme(); }
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (THEMES[ti] === 'auto') applyTheme();
+  });
+}
+
+/* ===== 主站检测 ===== */
+async function checkNow() {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), TIMEOUT);
+  const t = performance.now();
+  try {
+    const r = await fetch(TARGET + '?_m=' + Date.now(), { signal: ctrl.signal, cache: 'no-store' });
+    clearTimeout(tid);
+    push(true, rt(t), r.status);
+  } catch (e) {
+    clearTimeout(tid);
+    if (e.name === 'AbortError') { push(false, rt(t), 0, '请求超时'); return; }
+    const c2 = new AbortController();
+    const t2 = setTimeout(() => c2.abort(), TIMEOUT);
+    try {
+      await fetch(TARGET + '?_p=' + Date.now(), { signal: c2.signal, mode: 'no-cors', cache: 'no-store' });
+      clearTimeout(t2);
+      push(true, rt(t), 200, '跨域限制，状态码不可读');
+    } catch (e2) {
+      clearTimeout(t2);
+      push(false, rt(t), 0, e2.name === 'AbortError' ? '请求超时' : '网络不可达');
+    }
+  }
+}
+function push(ok, ms, code, note) {
+  const now = Date.now();
+  hist.push({ t: now, ms, ok, code, note: note || '' });
+  if (hist.length > MAX) hist.shift();
+  if (ok) { okN++; streak = 0; } else { failN++; streak++; }
+  const slow = ok && ms > SLOW;
+  log(slow ? 'y' : (ok ? 'g' : 'r'), `<strong>${ok ? (slow ? '响应缓慢' : '检测正常') : '检测异常'}</strong> ${ms} ms · HTTP ${code || '-'}${note ? ' · ' + note : ''}`, ok);
+  if (!ok && streak === STREAK_LIMIT) {
+    toast('连续 ' + streak + ' 次检测无响应，站点可能出现故障');
+    notify('目标站点疑似离线', '监测目标连续 ' + streak + ' 次检测无响应');
+  }
+  if (!ok && !wasDown) {
+    wasDown = true; downSince = now;
+    if (curUpSince) { pushSpan('up', curUpSince, now); curUpSince = null; }
+    log('r', '<strong>站点离线</strong> 恢复后将记录离线时长');
+  }
+  if (ok && wasDown) {
+    const mins = downSince ? Math.max(1, Math.round((now - downSince) / 60000)) : 0;
+    changes.push({ t: now, up: false, mins });
+    pushSpan('down', downSince, now);
+    $('recoverTxt').innerHTML = `<b>服务已恢复</b> 本次离线约 ${dur(mins)}，当前 HTTP 状态 ${code || '-'}。`;
+    $('recover').classList.add('show');
+    setTimeout(() => $('recover').classList.remove('show'), 9000);
+    notify('服务已恢复', '离线时长约 ' + dur(mins) + '，当前 HTTP ' + (code || '-'));
+    log('g', `<strong>服务已恢复</strong> 离线时长约 ${dur(mins)}`);
+    wasDown = false; downSince = null;
+  }
+  if (ok && !curUpSince) curUpSince = now;
+  bumpDay(now, ok, ms);
+  render();
+  saveHist();
+}
+function pushSpan(kind, a, b) {
+  const mins = Math.max(0.2, (b - a) / 60000);
+  changes.unshift({ t: b, up: kind === 'up', mins });
+  if (kind === 'up') day.upSpans.push(mins); else day.downSpans.push(mins);
+  if (changes.length > 24) changes.pop();
+}
+function bumpDay(now, ok, ms) {
+  const k = dayKey(now);
+  if (day.key !== k) {
+    day = { key: k, total: 0, fail: 0, msSum: 0, upSpans: [], downSpans: [], segStart: null, segUp: null };
+    dayChips = [];
+  }
+  day.total++;
+  if (!ok) day.fail++; else day.msSum += ms;
+  if (day.segStart !== null && day.segUp !== ok) {
+    const mins = (now - day.segStart) / 60000;
+    if (day.segUp) day.upSpans.push(mins); else day.downSpans.push(mins);
+    dayChips.unshift({ t: day.segStart, up: day.segUp, mins });
+    day.segStart = now;
+  }
+  if (day.segStart === null) day.segStart = now;
+  day.segUp = ok;
+}
+function renderDay() {
+  $('dTotal').textContent = day.total;
+  $('dFail').textContent = day.fail;
+  $('dFail').style.color = day.fail > 0 ? 'var(--red)' : 'var(--green)';
+  const cur = day.segStart ? (Date.now() - day.segStart) / 60000 : 0;
+  const up = Math.max(day.segUp ? cur : 0, day.upSpans.length ? Math.max(...day.upSpans) : 0);
+  const dn = Math.max(day.segUp ? 0 : cur, day.downSpans.length ? Math.max(...day.downSpans) : 0);
+  const okC = day.total - day.fail;
+  const fmt = v => v <= 0 ? '--' : (v >= 60 ? (v / 60).toFixed(1) : Math.round(v));
+  const unit = v => v >= 60 ? '<small>小时</small>' : '<small>分钟</small>';
+  $('dUp').innerHTML = (up > 0 ? fmt(up) : '--') + (up > 0 ? unit(up) : '<small>分钟</small>');
+  $('dDown').innerHTML = (dn > 0 ? fmt(dn) : '--') + (dn > 0 ? unit(dn) : '<small>分钟</small>');
+  $('dRate').textContent = day.total ? Math.round(okC / day.total * 100) + '%' : '--';
+  $('dRate').className = 'v' + (day.total ? (okC / day.total >= 0.99 ? ' g' : okC / day.total >= 0.95 ? ' y' : ' r') : '');
+  const avg = okC ? Math.round(day.msSum / okC) : null;
+  $('dAvg').innerHTML = (avg == null ? '--' : avg) + '<small>ms</small>';
+  $('dAvg').className = 'v' + (avg == null ? '' : avg < 500 ? ' g' : avg < 2000 ? ' y' : ' r');
+  $('dayHint').textContent = day.key ? day.key + ' · 每日 00:00 重新统计' : '每日 00:00 重新统计';
+  const live = day.segStart ? [{ t: day.segStart, up: day.segUp, mins: cur, live: true }] : [];
+  const all = live.concat(dayChips).slice(0, 14);
+  $('daySpans').innerHTML = all.length ? all.map(s => spanRow(s.up, s.t, s.mins, s.live)).join('') : '<div class="empty-hint">今日暂无离线记录</div>';
+}
+function spanRow(up, t, mins, live) {
+  return `<div class="span-row ${up ? 'up' : 'down'}"> <span class="dot2"></span> <span class="d1">${up ? '在线' : '离线'}</span> <span class="d2">${pad(new Date(t).getHours())}:${pad(new Date(t).getMinutes())} 起${live ? ' · 进行中' : ''}</span> <span class="d3">${dur(mins)}</span> </div>`;
+}
+
+/* ===== 矩阵 ===== */
+function buildMatrix() {
+  const box = $('matrix');
+  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < MAX; i++) {
+    const c = document.createElement('span');
+    c.className = 'mx-cell';
+    c.dataset.i = String(i);
+    frag.appendChild(c);
+  }
+  box.appendChild(frag);
+  box.addEventListener('pointerover', onMxOver);
+  box.addEventListener('pointerout', onMxOut);
+  box.addEventListener('pointermove', onMxMove);
+}
+function onMxOver(e) {
+  const c = e.target.closest && e.target.closest('.mx-cell');
+  if (!c || c.classList.contains('empty-cell')) { hideMxTip(); return; }
+  const h = hist[+c.dataset.i];
+  if (!h) { hideMxTip(); return; }
+  const state = !h.ok ? '离线' : (h.ms > SLOW ? '缓慢' : '正常');
+  const tip = $('mxtip');
+  tip.textContent = hms(h.t) + ' · ' + state + ' · ' + h.ms + ' ms · HTTP ' + (h.code || '-');
+  tip.style.display = 'block';
+  requestAnimationFrame(() => tip.classList.add('show'));
+  placeMxTip(c);
+}
+function onMxMove(e) {
+  const c = e.target.closest && e.target.closest('.mx-cell');
+  if (c && $('mxtip').style.display === 'block') placeMxTip(c);
+}
+function onMxOut(e) {
+  const c = e.target.closest && e.target.closest('.mx-cell');
+  if (c) hideMxTip();
+}
+function placeMxTip(c) {
+  const tip = $('mxtip'), r = c.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2;
+  x = Math.max(8, Math.min(x, window.innerWidth - tw - 8));
+  let y = r.top - th - 9;
+  if (y < 8) y = r.bottom + 9;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideMxTip() {
+  const t = $('mxtip');
+  if (!t) return;
+  t.classList.remove('show');
+  setTimeout(() => { if (!t.classList.contains('show')) t.style.display = 'none'; }, 170);
+}
+function renderMatrix() {
+  const cells = $('matrix').children;
+  if (!cells.length) return;
+  for (let i = 0; i < MAX; i++) {
+    const c = cells[i];
+    if (!c) continue;
+    const h = hist[i];
+    let cls = 'mx-cell empty-cell';
+    if (h) {
+      cls = 'mx-cell ' + (!h.ok ? 'r' : (h.ms > SLOW ? 'y' : 'g'));
+      if (i === hist.length - 1) cls += ' last';
+    }
+    if (c.className !== cls) c.className = cls;
+  }
+  $('mxStart').textContent = hist.length ? hms(hist[0].t) : '--:--:--';
+  $('mxEnd').textContent = hist.length ? hms(hist[hist.length - 1].t) + '（最新）' : '--:--:--';
+}
+function renderDist() {
+  const cb = $('codeBars'), lb = $('latBars');
+  const byCode = {};
+  hist.forEach(h => {
+    const k = h.ok ? (h.note && h.note.indexOf('跨域') >= 0 ? '可达*' : (h.code || '-')) : 'ERR';
+    byCode[k] = (byCode[k] || 0) + 1;
+  });
+  const order = k => k === 'ERR' ? 3 : k === '可达*' ? 2 : (+k >= 500 ? 3 : +k >= 400 ? 2 : 1);
+  const ck = Object.keys(byCode).sort((a, b) => order(a) - order(b) || byCode[b] - byCode[a]);
+  cb.innerHTML = ck.length ? ck.map(k => {
+    const n = byCode[k], w = n / hist.length * 100;
+    const col = (k === 'ERR' || +k >= 500) ? 'var(--red-br)' : (+k >= 400 ? 'var(--yellow-br)' : 'var(--green-br)');
+    return `<div class="bar-row"><span class="lb">${k}</span><span class="track"><span class="fill" style="width:${w}%;background:${col}"></span></span><span class="num">${n} 次 · ${Math.round(w)}%</span></div>`;
+  }).join('') : '<div class="empty-hint">暂无数据，等待首轮检测完成</div>';
+  const okL = hist.filter(h => h.ok).map(h => h.ms).sort((a, b) => a - b);
+  if (!okL.length) { lb.innerHTML = '<div class="empty-hint">暂无成功请求记录</div>'; return; }
+  const bands = [
+    ['< 300ms', okL.filter(v => v < 300).length, 'var(--green-br)'],
+    ['300ms-1s', okL.filter(v => v >= 300 && v < 1000).length, 'var(--green-br)'],
+    ['1s-2s', okL.filter(v => v >= 1000 && v < 2000).length, 'var(--yellow-br)'],
+    ['> 2s 缓慢', okL.filter(v => v >= 2000).length, 'var(--red-br)']
+  ];
+  lb.innerHTML = bands.map(([n, c, col]) => {
+    const w = c / okL.length * 100;
+    return `<div class="bar-row"><span class="lb">${n}</span><span class="track"><span class="fill" style="width:${w}%;background:${col}"></span></span><span class="num">${c} 次 · ${Math.round(w)}%</span></div>`;
+  }).join('');
+}
+
+/* ===== 通知 / 标题 ===== */
+function notify(title, body) {
+  try { if (window.Notification && Notification.permission === 'granted') new Notification(title, { body, tag: 'jzfk-monitor' }); } catch (e) {}
+}
+let flashT = null;
+function tickTitle() {
+  const alive = hist.length && hist[hist.length - 1].ok;
+  if (!alive && hist.length) {
+    clearInterval(flashT);
+    flashT = setInterval(() => {
+      document.title = document.title === titleBase ? `【离线 · 连续失败 ${streak} 次】矩阵方块` : titleBase;
+    }, 1000);
+  } else { clearInterval(flashT); document.title = titleBase; }
+}
+
+/* ===== 日志 ===== */
+function logDom(t, k, msg, ok) {
+  const el = document.createElement('div');
+  el.className = 'log' + (k === 'g' ? ' g' : k === 'y' ? ' y' : k === 'r' ? ' r' : '') + (filter === 'fail' && ok ? ' hide' : '');
+  el.dataset.ok = ok ? '1' : '0';
+  el.innerHTML = `<span class="t">${hms(t)}</span><span class="d ${k}"></span><span class="m">${msg}</span>`;
+  return el;
+}
+let lastDay = null;
+function log(k, msg, ok) {
+  const now = Date.now();
+  const dk = dayKey(now);
+  if (dk !== lastDay) {
+    lastDay = dk;
+    const el = document.createElement('div');
+    el.className = 'day-sep';
+    el.textContent = dk + (dk === dayKey(Date.now()) ? ' · 今日' : '');
+    $('logs').prepend(el);
+  }
+  logs.push({ t: now, kind: k, msg, ok: !!ok });
+  $('logs').prepend(logDom(now, k, msg, ok));
+  while ($('logs').children.length > 92) $('logs').removeChild($('logs').lastChild);
+}
+function rebuildLogs() {
+  lastDay = null;
+  const box = $('logs');
+  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  let prevDay = null;
+  for (let i = logs.length - 1; i >= 0; i--) {
+    const l = logs[i];
+    const dk = dayKey(l.t);
+    if (dk !== prevDay) {
+      prevDay = dk;
+      const sep = document.createElement('div');
+      sep.className = 'day-sep';
+      sep.textContent = dk + (dk === dayKey(Date.now()) ? ' · 今日' : '');
+      frag.appendChild(sep);
+    }
+    const el = logDom(l.t, l.kind, l.msg, l.ok);
+    el.style.animation = 'none';
+    frag.appendChild(el);
+  }
+  if (!logs.length) {
+    const el = document.createElement('div');
+    el.className = 'log';
+    el.innerHTML = '<span class="t">--:--:--</span><span class="d"></span><span class="m">初始化完成，即将开始首次检测</span>';
+    frag.appendChild(el);
+  }
+  box.appendChild(frag);
+}
+function setFilter(f) {
+  filter = f;
+  $('fAll').classList.toggle('on', f === 'all');
+  $('fFail').classList.toggle('on', f === 'fail');
+  [...$('logs').children].forEach(el => {
+    if (el.classList.contains('day-sep')) return;
+    el.classList.toggle('hide', f === 'fail' && el.dataset.ok === '1');
+  });
+}
+
+/* ===== 渲染 ===== */
+function render() {
+  const last = hist[hist.length - 1];
+  const okL = hist.filter(h => h.ok), ts = okL.map(h => h.ms);
+  const total = okN + failN;
+  const dot = $('sDot'), st = $('tgState');
+  dot.className = 'orb';
+  const I = {
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    slow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+    wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>'
+  };
+  if (!last) { dot.innerHTML = I.wait; st.textContent = '等待首次检测'; }
+  else if (!last.ok) { dot.className = 'orb down'; dot.innerHTML = I.down; st.textContent = '离线'; }
+  else if (last.ms > SLOW) { dot.className = 'orb slow'; dot.innerHTML = I.slow; st.textContent = '响应缓慢'; }
+  else { dot.className = 'orb up'; dot.innerHTML = I.up; st.textContent = '在线'; }
+  dot.title = st.textContent;
+  if (last) {
+    const c = $('tgCode');
+    c.textContent = 'HTTP ' + (last.code || '-');
+    c.className = 'tag' + (last.ok ? ' up' : ' down');
+    const m = $('tgMs');
+    m.textContent = last.ms + ' ms';
+    m.className = 'tag' + (!last.ok ? ' down' : (last.ms > SLOW ? ' slow' : ' up'));
+    $('tgAgo').textContent = hms(last.t) + ' 完成';
+  }
+  tickSince();
+  const avg = ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : null;
+  const mn = ts.length ? Math.round(Math.min(...ts)) : null;
+  const mx = ts.length ? Math.round(Math.max(...ts)) : null;
+  const up = total ? Math.round(okL.length / total * 100) : null;
+  const cls = v => v == null ? '' : v < 500 ? ' g' : v < 2000 ? ' y' : ' r';
+  const set = (id, v, c) => { const e = $(id); e.textContent = v == null ? '--' : v; e.className = 'v' + (c ? c : ''); };
+  set('mAvg', avg, cls(avg));
+  set('mMin', mn, cls(mn));
+  set('mMax', mx, cls(mx));
+  set('mUp', up == null ? null : up + '%', up == null ? '' : up >= 99 ? ' g' : up >= 95 ? ' y' : ' r');
+  $('vTotal').textContent = total;
+  $('vOk').textContent = okN;
+  $('vFail').textContent = failN;
+  $('vFail').style.color = failN ? 'var(--red)' : 'var(--green)';
+  const se = $('vStreak');
+  se.textContent = streak;
+  se.className = 'v' + (streak > 0 ? ' r' : ' g');
+  $('vP50').innerHTML = pct(ts, 50) + '<small>ms</small>';
+  $('vP95').innerHTML = pct(ts, 95) + '<small>ms</small>';
+  $('tbTotal').textContent = total;
+  $('tbLast').textContent = last ? hms(last.t) : '--';
+  $('nTrend').textContent = hist.length;
+  $('nToday').textContent = day.total;
+  $('nLog').textContent = logs.length;
+  $('nLog').className = 'n' + (streak >= STREAK_LIMIT ? ' alert' : '');
+  $('spans').innerHTML = changes.length ? changes.slice(0, 8).map(c => spanRow(c.up, c.t, c.mins)).join('') : '<div class="empty-hint">运行期间未发生中断</div>';
+  renderMatrix();
+  renderTrendList();
+  renderDay();
+  renderDist();
+  tickTitle();
+  draw();
+}
+const pct = (a, p) => { if (!a.length) return '--'; const s = [...a].sort((x, y) => x - y); return Math.round(s[Math.max(0, Math.ceil(s.length * p / 100) - 1)]); };
+function tickSince() {
+  const el = $('tgSince');
+  if (wasDown && downSince) { el.textContent = '离线时长 ' + dur((Date.now() - downSince) / 60000); el.className = 'tag down'; }
+  else if (curUpSince) { el.textContent = '在线时长 ' + dur((Date.now() - curUpSince) / 60000); el.className = 'tag up'; }
+  else { el.textContent = '在线时长 --'; el.className = 'tag'; }
+}
+function renderTrendList() {
+  const el = $('trendList');
+  if (!hist.length) { el.innerHTML = '<div class="empty-hint">暂无数据，等待首轮检测完成</div>'; return; }
+  el.innerHTML = hist.slice().reverse().slice(0, 40).map((h, i) => {
+    const idx = hist.length - 1 - i;
+    const bad = !h.ok, slow = h.ok && h.ms > SLOW;
+    const res = bad ? '离线' : slow ? '缓慢' : '正常';
+    const col = bad ? 'var(--red)' : slow ? 'var(--yellow)' : 'var(--green)';
+    const delta = idx > 0 ? h.ms - hist[idx - 1].ms : null;
+    const dt = delta == null ? '' : (delta > 0 ? ' <span style="color:var(--red)">↑' + Math.round(delta) + '</span>' : delta < 0 ? ' <span style="color:var(--green)">↓' + Math.round(-delta) + '</span>' : ' <span style="color:var(--muted)">→0</span>');
+    return `<div class="kv-row"> <span class="kk"><span style="color:${col};font-weight:650">${res}</span> · ${hms(h.t)}${dt}</span> <span class="vv" style="color:${col}">${h.ms} ms <span style="color:var(--muted);font-weight:400">${h.note ? '· ' + h.note : '· HTTP ' + (h.code || '-')}</span></span> </div>`;
+  }).join('');
+}
+
+/* ===== 折线图 ===== */
+const GEO = { padL: 48, padR: 18, padT: 18, padB: 28, pw: 0, ph: 0, step: 0, W: 0, H: 230, top: 2000 };
+let hoverIdx = -1;
+function draw() {
+  const cv = $('chart'), tip = $('chartTip');
+  if (!cv) return;
+  const box = cv.parentElement;
+  const W = Math.max(200, box.clientWidth), H = 230, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  cv.style.height = H + 'px';
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (hist.length < 2 || view !== 'trend') {
+    if (tip) tip.style.display = 'flex';
+    const hv = $('chartHover');
+    if (hv) hv.classList.remove('show');
+    return;
+  }
+  tip.style.display = 'none';
+  const cs = getComputedStyle(document.documentElement), C = k => cs.getPropertyValue(k).trim();
+  const font = getComputedStyle(document.body).fontFamily;
+  const padL = 48, padR = 18, padT = 18, padB = 28;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const dataMax = Math.max(...hist.map(h => h.ms));
+  const top = Math.max(2000, Math.ceil(Math.max(dataMax, SLOW * 1.1) / 500) * 500);
+  const step = pw / (hist.length - 1);
+  const X = i => padL + step * i;
+  const Y = v => padT + ph - Math.min(ph, v / top * ph);
+  Object.assign(GEO, { padL, padR, padT, padB, pw, ph, step, W, H, top });
+  g.lineWidth = 1; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const y = Math.round(padT + ph - ph * i / 4) + .5;
+    g.strokeStyle = i === 0 ? C('--border-strong') : C('--border');
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke();
+    g.fillStyle = C('--muted'); g.font = '10px ' + font;
+    g.fillText(Math.round(top * i / 4), padL - 9, y);
+  }
+  const sy = Y(SLOW);
+  g.save(); g.setLineDash([5, 4]); g.strokeStyle = C('--yellow-br'); g.lineWidth = 1.2; g.globalAlpha = .85;
+  g.beginPath(); g.moveTo(padL, sy); g.lineTo(W - padR, sy); g.stroke(); g.restore();
+  g.fillStyle = C('--yellow-br'); g.font = '600 9px ' + font;
+  g.textAlign = 'left'; g.textBaseline = 'bottom';
+  g.fillText('缓慢阈值 ' + SLOW + 'ms', padL + 6, sy - 4);
+  const ac = C('--accent');
+  const grd = g.createLinearGradient(0, padT, 0, padT + ph);
+  grd.addColorStop(0, hexA(ac, .22));
+  grd.addColorStop(1, hexA(ac, 0));
+  g.beginPath();
+  hist.forEach((h, i) => {
+    const x = X(i), y = Y(h.ms);
+    if (!i) { g.moveTo(x, y); return; }
+    const px = X(i - 1), py = Y(hist[i - 1].ms), cx = (px + x) / 2;
+    g.bezierCurveTo(cx, py, cx, y, x, y);
+  });
+  g.lineTo(X(hist.length - 1), padT + ph);
+  g.lineTo(X(0), padT + ph);
+  g.closePath();
+  g.fillStyle = grd; g.fill();
+  g.lineWidth = 2; g.lineJoin = 'round'; g.lineCap = 'round';
+  for (let i = 1; i < hist.length; i++) {
+    const px = X(i - 1), py = Y(hist[i - 1].ms), x = X(i), y = Y(hist[i].ms), cx = (px + x) / 2;
+    g.beginPath();
+    g.strokeStyle = (hist[i].ok && hist[i - 1].ok) ? ac : C('--red-br');
+    g.moveTo(px, py);
+    g.bezierCurveTo(cx, py, cx, y, x, y);
+    g.stroke();
+  }
+  hist.forEach((h, i) => {
+    if (hist.length > 30 && h.ok && i !== hist.length - 1 && i !== hoverIdx) return;
+    g.beginPath();
+    g.arc(X(i), Y(h.ms), h.ok ? 2.6 : 3.6, 0, 6.3);
+    g.fillStyle = h.ok ? ac : C('--red-br');
+    g.fill();
+    if (!h.ok) { g.strokeStyle = C('--card'); g.lineWidth = 1.8; g.stroke(); }
+  });
+  const L = hist[hist.length - 1], lx = X(hist.length - 1), ly = Y(L.ms);
+  g.beginPath(); g.arc(lx, ly, 7, 0, 6.3); g.fillStyle = hexA(L.ok ? ac : C('--red-br'), .18); g.fill();
+  g.beginPath(); g.arc(lx, ly, 4.2, 0, 6.3); g.fillStyle = L.ok ? ac : C('--red-br'); g.fill();
+  g.strokeStyle = C('--card'); g.lineWidth = 2; g.stroke();
+  if (hoverIdx >= 0 && hoverIdx < hist.length) {
+    const hx = X(hoverIdx), hy = Y(hist[hoverIdx].ms);
+    g.save(); g.setLineDash([3, 3]); g.strokeStyle = C('--border-strong'); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(hx, padT); g.lineTo(hx, padT + ph); g.stroke(); g.restore();
+    g.beginPath(); g.arc(hx, hy, 5.2, 0, 6.3); g.fillStyle = C('--card'); g.fill();
+    g.lineWidth = 2.4; g.strokeStyle = hist[hoverIdx].ok ? ac : C('--red-br'); g.stroke();
+  }
+  g.fillStyle = C('--muted'); g.font = '9.5px ' + font;
+  g.textBaseline = 'top'; g.textAlign = 'left';
+  g.fillText(hms(hist[0].t), padL, padT + ph + 9);
+  g.textAlign = 'center';
+  g.fillText(hms(hist[Math.floor(hist.length / 2)].t), padL + pw / 2, padT + ph + 9);
+  g.textAlign = 'right';
+  g.fillText(hms(L.t), W - padR, padT + ph + 9);
+}
+function hexA(c, a) {
+  const s = (c || '').trim();
+  const m = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map(x => x + x).join('');
+    const n = parseInt(h, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  const r = s.match(/rgba?\(([^)]+)\)/);
+  if (r) {
+    const p = r[1].split(',').map(v => parseFloat(v));
+    return `rgba(${p[0]},${p[1]},${p[2]},${a})`;
+  }
+  return `rgba(22,101,52,${a})`;
+}
+function bindChartHover() {
+  const cv = $('chart');
+  if (!cv) return;
+  const move = e => {
+    if (view !== 'trend' || hist.length < 2) { clearHover(); return; }
+    const rect = cv.getBoundingClientRect();
+    const x = (e.clientX !== undefined ? e.clientX : rect.left) - rect.left;
+    let i = Math.round((x - GEO.padL) / (GEO.step || 1));
+    i = Math.max(0, Math.min(hist.length - 1, i));
+    if (i !== hoverIdx) { hoverIdx = i; draw(); }
+    showChartTip(i, rect);
+  };
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerdown', move);
+  cv.addEventListener('pointerleave', clearHover);
+}
+function showChartTip(i, rect) {
+  const h = hist[i], el = $('chartHover');
+  if (!h || !el) return;
+  const state = !h.ok ? '离线' : (h.ms > SLOW ? '响应缓慢' : '正常');
+  const col = !h.ok ? 'var(--red)' : (h.ms > SLOW ? 'var(--yellow)' : 'var(--green)');
+  const prev = i > 0 ? h.ms - hist[i - 1].ms : null;
+  const dtxt = prev == null ? '' : (prev > 0 ? '↑ ' + Math.round(prev) : prev < 0 ? '↓ ' + Math.round(-prev) : '→ 0');
+  el.innerHTML = `<div class="hh" style="color:${col}">${state}</div>` +
+    `<div>${hms(h.t)}</div>` +
+    `<div>耗时 <b>${h.ms} ms</b>${dtxt ? ` <span class="hm2">${dtxt}</span>` : ''}</div>` +
+    `<div class="hm2">HTTP ${h.code || '-'}${h.note ? ' · ' + h.note : ''}</div>`;
+  el.style.display = 'block';
+  requestAnimationFrame(() => el.classList.add('show'));
+  const box = $('chart').parentElement.getBoundingClientRect();
+  const px = GEO.padL + GEO.step * i;
+  const tw = el.offsetWidth, th = el.offsetHeight;
+  let left = px - tw / 2;
+  left = Math.max(6, Math.min(left, box.width - tw - 6));
+  let top = GEO.padT + (GEO.ph - Math.min(GEO.ph, h.ms / GEO.top * GEO.ph)) - th - 14;
+  if (top < 4) top = GEO.padT + (GEO.ph - Math.min(GEO.ph, h.ms / GEO.top * GEO.ph)) + 16;
+  el.style.left = left + 'px';
+  el.style.top = Math.min(top, GEO.H - th - 4) + 'px';
+}
+function clearHover() {
+  if (hoverIdx !== -1) { hoverIdx = -1; draw(); }
+  const el = $('chartHover');
+  if (el) {
+    el.classList.remove('show');
+    setTimeout(() => { if (!el.classList.contains('show')) el.style.display = 'none'; }, 160);
+  }
+}
+
+/* ===== 杂项 ===== */
+function toast(msg) {
+  const w = $('toasts'), e = document.createElement('div');
+  e.className = 'toast';
+  e.textContent = msg;
+  w.appendChild(e);
+  setTimeout(() => {
+    e.style.opacity = '0';
+    e.style.transform = 'translateX(12px)';
+    setTimeout(() => e.remove(), 320);
+  }, 4200);
+  while (w.children.length > 4) w.removeChild(w.firstChild);
+}
+function start() {
+  clearInterval(timer);
+  checkNow();
+  timer = setInterval(checkNow, INTERVAL);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    clearInterval(timer);
+    timer = setInterval(checkNow, Math.max(INTERVAL, 60000));
+    log('y', '页面进入后台，检测频率调整为 60 秒');
+  } else {
+    start();
+    log('y', '页面恢复前台，检测频率恢复为 10 秒');
+    clearInterval(flashT);
+    document.title = titleBase;
+    moveInd();
+    if (view === 'trend') draw();
+  }
+});
+setInterval(() => {
+  const m = Math.floor((Date.now() - t0_run) / 60000), h = Math.floor(m / 60);
+  $('stRun').textContent = h ? h + ' 小时 ' + (m % 60) + ' 分钟' : m + ' 分钟';
+  tickSince();
+  if (day.key) renderDay();
+}, 1000);
+let rT = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rT);
+  rT = setTimeout(() => { moveInd(); if (view === 'trend') draw(); }, 90);
+});
+
+/* ===== 启动 ===== */
+buildMatrix();
+bindChartHover();
+loadHist();
+applyTheme();
+setView('overview');
+render();
+start();
+window.addEventListener('load', () => { moveInd(); if (view === 'trend') draw(); });
+</script>
+</body>
+</html>
