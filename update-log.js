@@ -1,15 +1,15 @@
 window.logData = {
-  "latestVersion": "v2.1.3",
+  "latestVersion": "v2.2.1",
   "logs": [
      {
-      "version": "v2.1.3",
+      "version": "v2.2.2",
       "date": "2026-12-13",
       "content": [
         { "text": "优化了下载进度条与下载环的样式", "tag": "体验优化" },
        ]
       },
     {
-      "version": "v2.1.2",
+      "version": "v2.2.0",
       "date": "2026-11-27",
       "content": [
         { "text": "新增系统深色模式，未手动选择主题时实时跟随系统", "tag": "功能更新" },
@@ -85,7 +85,7 @@ window.logData = {
       "version": "v1.1.0",
       "date": "2026-01-30",
       "content": [
-        { "text": "新增免责声明", "tag": "功能更新" }
+        { "text": "新增下载免责声明文件", "tag": "功能更新" }
       ]
     },
     {
