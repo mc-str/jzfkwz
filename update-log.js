@@ -1,6 +1,13 @@
 window.logData = {
-  "latestVersion": "v2.1.2",
+  "latestVersion": "v2.1.3",
   "logs": [
+     {
+      "version": "v2.1.3",
+      "date": "2026-12-13",
+      "content": [
+        { "text": "优化了下载进度条与下载环的样式", "tag": "体验优化" },
+       ]
+      },
     {
       "version": "v2.1.2",
       "date": "2026-11-27",

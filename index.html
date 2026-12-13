@@ -50,6 +50,9 @@
             --gold: 214,196,162;
             --gold-deep: 203,185,143;
             --gold-text: #9c8a5c;
+            --pb-lo: #e6d7b8;
+            --pb-mid: #c9a96e;
+            --pb-deep: #b89a5e;
             --off: 104,135,114;
             --off-text: #5e7d6c;
             --r-card: 22px;
@@ -100,6 +103,9 @@
             --gold: 216,184,122;
             --gold-deep: 232,212,176;
             --gold-text: #d8b87a;
+            --pb-lo: #8e7952;
+            --pb-mid: #d8b87a;
+            --pb-deep: #c9a869;
             --off: 122,158,134;
             --off-text: #93c2a4;
         }
@@ -145,6 +151,9 @@
             --gold: 164,145,214;
             --gold-deep: 124,95,196;
             --gold-text: #6a52b8;
+            --pb-lo: #c3b4e3;
+            --pb-mid: #7c5fc9;
+            --pb-deep: #6a4fbe;
             --btt-g1: #cbbbf0;
             --btt-g2: #a184e4;
             --btt-g3: #7c5fc9;
@@ -191,6 +200,9 @@
             --gold: 74,127,181;
             --gold-deep: 55,105,157;
             --gold-text: #4a7fb5;
+            --pb-lo: #a9c6e3;
+            --pb-mid: #4a7fb5;
+            --pb-deep: #3d6fa3;
             --btt-g1: #a9c6e3;
             --btt-g2: #7ba6d0;
             --btt-g3: #4a7fb5;
@@ -1373,30 +1385,45 @@
             width: 212px;
             height: 212px;
             transform: rotate(-90deg);
+            overflow: visible;
             opacity: 0;
             pointer-events: none;
             transition: opacity var(--t) var(--curve);
         }
         .pet-ring__bg {
             fill: none;
-            stroke: var(--ring-track);
-            stroke-width: 3.5;
+            stroke: var(--tint);
+            stroke-width: 11;
         }
         .pet-ring__bar {
             fill: none;
-            stroke: var(--pet-mark);
-            stroke-width: 3.5;
+            stroke: url(#petRingGrad);
+            stroke-width: 11;
             stroke-linecap: round;
             stroke-dasharray: 653.45;
             stroke-dashoffset: 653.45;
-            transition: stroke-dashoffset 0.2s linear;
+            transition: stroke-dashoffset 0.4s var(--curve);
+            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.12));
+        }
+        .pet-ring__gloss {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.5);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 60 600;
+            pointer-events: none;
+            transition: opacity 0.3s linear;
+        }
+        html[data-theme="dark"] .pet-ring__gloss {
+            stroke: rgba(255, 255, 255, 0.14);
         }
         .pet-dock.downloading .pet-ring,
         .pet-dock.done .pet-ring {
             opacity: 1;
         }
         .pet-dock.done .pet-ring__bar {
-            stroke: var(--muted);
+            stroke: var(--muted-2);
+            filter: none;
         }
         .pet-dock.downloading .eye {
             opacity: 0;
@@ -1463,33 +1490,37 @@
             transform: translateX(8px);
         }
         .pet-progress__track {
-            width: 6px;
-            height: 132px;
-            background: var(--ring-track);
-            border-radius: 3px;
+            width: 7px;
+            height: 136px;
+            background: var(--tint);
+            border-radius: 999px;
             overflow: hidden;
             position: relative;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 0 0 1px var(--line);
         }
         .pet-progress__fill {
             position: absolute;
             bottom: 0;
             left: 0;
+            right: 0;
             width: 100%;
             height: 0%;
-            background: var(--pet-mark);
-            border-radius: 3px;
-            transition: height 0.25s linear, background var(--t) var(--curve);
+            background: linear-gradient(180deg, var(--pb-lo), var(--pb-mid) 45%, var(--pb-deep));
+            border-radius: 999px 999px 0 0;
+            box-shadow: 0 0 6px -1px var(--pb-mid);
+            transition: height 0.35s var(--curve), background 0.3s linear, box-shadow 0.3s linear;
         }
         .pet-progress__pct {
-            font-size: 12px;
+            font-size: 17px;
             font-weight: 700;
             color: var(--ink);
             font-variant-numeric: tabular-nums;
-            line-height: 1.2;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
         }
         .pet-progress__size {
             font-size: 10px;
-            color: var(--muted);
+            color: var(--muted-2);
             font-variant-numeric: tabular-nums;
             line-height: 1.3;
             white-space: nowrap;
@@ -1502,26 +1533,53 @@
             white-space: nowrap;
         }
         .pet-progress.error .pet-progress__fill {
-            background: var(--dot);
+            background: linear-gradient(180deg, var(--line-strong), var(--muted-2));
+            box-shadow: none;
         }
         .pet-progress.error .pet-progress__pct {
             color: var(--muted);
         }
+        /* ── 不定态：连接中（竖型）── */
         .pet-progress.indeterminate .pet-progress__fill {
-            animation: petIndeterminate 1.3s ease-in-out infinite;
+            height: 46%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, transparent, var(--pb-lo) 35%, var(--pb-mid) 50%, var(--pb-lo) 65%, transparent);
+            box-shadow: none;
+            opacity: 0.5;
+            animation: petIndeterminate 1.5s ease-in-out infinite;
         }
-        .pet-progress.indeterminate .pet-ring__bar {
-            opacity: 0.25;
+        .pet-progress.indeterminate .pet-progress__pct {
+            color: var(--muted);
+            font-weight: 600;
+        }
+        /* ── 不定态：连接中（环形）── */
+        .pet-dock.indeterminate .pet-ring__bar {
+            stroke-dasharray: 170 483.45;
+            animation: petRingSpin 1.15s cubic-bezier(0.4, 0.1, 0.5, 0.9) infinite;
+            transition: none;
+            filter: none;
+            opacity: 0.55;
+        }
+        .pet-dock.indeterminate .pet-ring__gloss {
+            opacity: 0.45;
+        }
+        .pet-progress.indeterminate .pet-progress__track {
+            opacity: 0.9;
         }
         @keyframes petIndeterminate {
             0% {
-                height: 4%;
-            }
-            50% {
-                height: 62%;
+                transform: translateY(-118%);
             }
             100% {
-                height: 4%;
+                transform: translateY(220%);
+            }
+        }
+        @keyframes petRingSpin {
+            0% {
+                stroke-dashoffset: 170;
+            }
+            100% {
+                stroke-dashoffset: -483.45;
             }
         }
         .zzz {
@@ -1928,8 +1986,16 @@
     </div>
     <div class="pet-dock" id="petDock" aria-hidden="true">
         <svg class="pet-ring" viewBox="0 0 212 212" aria-hidden="true">
+            <defs>
+                <linearGradient id="petRingGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="var(--pb-lo)" />
+                    <stop offset="55%" stop-color="var(--pb-mid)" />
+                    <stop offset="100%" stop-color="var(--pb-deep)" />
+                </linearGradient>
+            </defs>
             <circle class="pet-ring__bg" cx="106" cy="106" r="104"></circle>
             <circle class="pet-ring__bar" id="petRing" cx="106" cy="106" r="104"></circle>
+            <circle class="pet-ring__gloss" cx="106" cy="106" r="104"></circle>
         </svg>
         <div class="pet" id="pet" title="戳一戳">
             <div class="eye left"></div>
@@ -2300,7 +2366,6 @@
                 sizeEl = $("petSize"),
                 speedEl = $("petSpeed"),
                 RING_C = 2 * Math.PI * 104;
-            ring.style.strokeDasharray = RING_C;
             ring.style.strokeDashoffset = RING_C;
             let ctrl = null,
                 active = false,
@@ -2330,8 +2395,10 @@
                 const p = Math.max(0, Math.min(100, pct)),
                     known = total > 0;
                 panel.classList.toggle("indeterminate", !known);
+                dock.classList.toggle("indeterminate", !known);
                 ring.style.strokeDashoffset = RING_C * (1 - (known ? p / 100 : 0));
                 if (known) fill.style.height = p + "%";
+                else fill.style.height = "";
                 pctEl.textContent = known ? Math.round(p) + "%" : fmt(loaded);
                 sizeEl.textContent = known ? fmt(loaded) + " / " + fmt(total) : "已下载 " + fmt(loaded);
                 speedEl.textContent = cfg().showSpeed !== false && speed > 0 ? fmt(speed) + "/s" : "";
@@ -2368,7 +2435,7 @@
                 active = false;
                 curIndex = -1;
                 ctrl = null;
-                dock.classList.remove("downloading", "done");
+                dock.classList.remove("downloading", "done", "indeterminate");
                 panel.classList.remove("visible", "error", "indeterminate");
                 ring.style.strokeDashoffset = RING_C;
                 fill.style.height = "0%";
@@ -2379,7 +2446,7 @@
             }
 
             function finish(holdMs, after) {
-                dock.classList.remove("downloading");
+                dock.classList.remove("downloading", "indeterminate");
                 dock.classList.add("done");
                 setTimeout(() => { const fn = after;
                     reset(); if (fn) fn(); }, holdMs);
@@ -2409,42 +2476,93 @@
                 setUI(0, 0, 0, 0);
                 sizeEl.textContent = "连接中…";
                 try {
-                    const res = await fetch(d.url, { signal: ctrl.signal, mode: "cors", credentials: "omit" });
-                    if (!res.ok) throw new Error("HTTP " + res.status);
-                    const ct = (res.headers.get("Content-Type") || "").toLowerCase(),
-                        total = parseInt(res.headers.get("Content-Length"), 10) || 0;
-                    if (ct.includes("json")) {
-                        let msg = "资源不可用";
-                        try { const j = await res.json(); if (j && j.msg) msg = String(j.msg); } catch (e) {}
-                        throw fatalError(friendlyMsg(msg));
-                    }
-                    if (!res.body) throw new Error("浏览器不支持流式读取");
-                    const reader = res.body.getReader();
-                    const chunks = [];
-                    let loaded = 0,
-                        speed = 0,
-                        lastT = performance.now(),
-                        lastL = 0;
-                    while (true) {
-                        const { done, value } = await reader.read();
-                        if (done) break;
-                        chunks.push(value);
-                        loaded += value.length;
-                        const now = performance.now();
-                        if (now - lastT > 300) {
-                            speed = (loaded - lastL) / ((now - lastT) / 1000);
-                            lastT = now;
-                            lastL = loaded;
-                            setUI(total ? (loaded / total) * 100 : 0, loaded, total, speed);
+                    const probe = await fetch(d.url, {
+                        headers: { Range: "bytes=0-0" },
+                        signal: ctrl.signal,
+                        mode: "cors",
+                        credentials: "omit"
+                    });
+                    if (!probe.ok) throw new Error("HTTP " + probe.status);
+
+                    const readOne = async (res, total0) => {
+                        const ct = (res.headers.get("Content-Type") || "").toLowerCase();
+                        if (ct.includes("json")) {
+                            let msg = "资源不可用";
+                            try { const j = await res.json(); if (j && j.msg) msg = String(j.msg); } catch (e) {}
+                            throw fatalError(friendlyMsg(msg));
                         }
+                        if (!res.body) throw new Error("浏览器不支持流式读取");
+                        const reader = res.body.getReader();
+                        const chunks = [];
+                        let loaded = 0,
+                            speed = 0,
+                            lastT = performance.now(),
+                            lastL = 0;
+                        while (true) {
+                            const { done, value } = await reader.read();
+                            if (done) break;
+                            chunks.push(value);
+                            loaded += value.length;
+                            const now = performance.now();
+                            if (now - lastT > 300) {
+                                speed = (loaded - lastL) / ((now - lastT) / 1000);
+                                lastT = now;
+                                lastL = loaded;
+                                setUI(total0 ? loaded / total0 * 100 : 0, loaded, total0, speed);
+                            }
+                        }
+                        return { blob: new Blob(chunks), name: nameFromHeaders(res.headers, d.filename || guessName(d.url) || p.name + ".apk"), total: total0 };
+                    };
+
+                    let out;
+                    if (probe.status === 206) {
+                        const total = parseInt((probe.headers.get("Content-Range") || "").split("/")[1], 10) || 0;
+                        try { if (probe.body) await probe.body.cancel(); } catch (e) {}
+                        if (total > 0) {
+                            const parts = Math.max(1, parseInt(c.threads, 10) || 3),
+                                seg = Math.ceil(total / parts),
+                                streams = Array.from({ length: parts }, (_, k) => ({ start: k * seg, end: Math.min(total - 1, (k + 1) * seg - 1), chunks: [], headers: null }));
+                            let loaded = 0,
+                                speed = 0,
+                                lastT = performance.now(),
+                                lastL = 0;
+                            await Promise.all(streams.map(async s => {
+                                const r = await fetch(d.url, {
+                                    headers: { Range: "bytes=" + s.start + "-" + s.end },
+                                    signal: ctrl.signal,
+                                    mode: "cors",
+                                    credentials: "omit"
+                                });
+                                if (r.status !== 206) throw new Error("HTTP " + r.status);
+                                if (!s.headers) s.headers = r.headers;
+                                if (!r.body) throw new Error("浏览器不支持流式读取");
+                                const rd = r.body.getReader();
+                                while (true) {
+                                    const { done, value } = await rd.read();
+                                    if (done) break;
+                                    s.chunks.push(value);
+                                    loaded += value.length;
+                                    const now = performance.now();
+                                    if (now - lastT > 300) {
+                                        speed = (loaded - lastL) / ((now - lastT) / 1000);
+                                        lastT = now;
+                                        lastL = loaded;
+                                        setUI(loaded / total * 100, loaded, total, speed);
+                                    }
+                                }
+                            }));
+                            out = { blob: new Blob(streams.flatMap(s => s.chunks)), name: nameFromHeaders(streams[0].headers, d.filename || guessName(d.url) || p.name + ".apk"), total };
+                        } else {
+                            out = await readOne(await fetch(d.url, { signal: ctrl.signal, mode: "cors", credentials: "omit" }), 0);
+                        }
+                    } else {
+                        out = await readOne(probe, parseInt(probe.headers.get("Content-Length"), 10) || 0);
                     }
-                    const blob = new Blob(chunks);
-                    const name = nameFromHeaders(res.headers, d.filename || guessName(d.url) || p.name + ".apk");
-                    saveBlob(blob, name);
-                    setUI(100, blob.size, total || blob.size, 0);
+                    saveBlob(out.blob, out.name);
+                    setUI(100, out.blob.size, out.total || out.blob.size, 0);
                     pctEl.textContent = "完成";
-                    sizeEl.textContent = fmt(blob.size);
-                    speedEl.textContent = name.length > 16 ? name.slice(0, 14) + "…" : name;
+                    sizeEl.textContent = fmt(out.blob.size);
+                    speedEl.textContent = out.name.length > 16 ? out.name.slice(0, 14) + "…" : out.name;
                     finish(1600);
                 } catch (err) {
                     if (err && err.name === "AbortError") { reset(); return; }
