@@ -1,6 +1,14 @@
 window.logData = {
-  "latestVersion": "v2.2.1",
+  "latestVersion": "v2.3.0",
   "logs": [
+     {
+      "version": "v2.3.0",
+      "date": "2026-12-21",
+      "content": [
+        { "text": "去除了虚拟icp备案号", "tag": "补丁更新" },
+        { "text": "重新设计并优化了跳转网站卡片样式", "tag": "体验优化" }
+       ]
+      },
      {
       "version": "v2.2.1",
       "date": "2026-12-13",

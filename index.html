@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
     <meta name="theme-color" content="#F5F5F7" />
-    <title>矩阵方块</title>
+    <title>矩阵方块 - Minecraft指令工具下载站</title>
     <link rel="icon" type="image/png" href="https://jzfkc.pages.dev/favicon.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
@@ -58,7 +58,9 @@
             --r-card: 22px;
             --r-icon: 12px;
             --r-pill: 999px;
+            --accent-rgb: 201, 169, 110;
             --curve: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
             --t: 0.28s;
         }
         html[data-theme="dark"] {
@@ -73,6 +75,7 @@
             --line-strong: #3a3a40;
             --line-soft: #202024;
             --accent: #d8b87a;
+            --accent-rgb: 216, 184, 122;
             --tint: #222226;
             --tint-2: #2c2c31;
             --on-ink: #0d0d0f;
@@ -121,6 +124,7 @@
             --line-strong: #d8d1e8;
             --line-soft: #f3f0fa;
             --accent: #7c5fc9;
+            --accent-rgb: 124, 95, 201;
             --tint: #f2eef9;
             --tint-2: #e9e2f4;
             --on-ink: #fdfcff;
@@ -170,6 +174,7 @@
             --line-strong: #ccd6e1;
             --line-soft: #eef2f7;
             --accent: #4a7fb5;
+            --accent-rgb: 74, 127, 181;
             --tint: #eef2f7;
             --tint-2: #e3eaf3;
             --on-ink: #ffffff;
@@ -359,77 +364,163 @@
         }
         .jump-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2.75rem;
+            grid-template-columns: repeat(auto-fit, minmax(236px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
         }
         .jump-card {
             display: flex;
-            gap: 0.9rem;
-            padding: 1.1rem 1.2rem;
+            gap: 0.85rem;
+            padding: 1.05rem 1.15rem 1rem 1.25rem;
             background: var(--surface);
-            border-radius: 20px;
-            box-shadow: var(--shadow-1);
+            border-radius: 11px;
+            box-shadow:
+                0 0 0 1px var(--line),
+                var(--shadow-1);
             text-decoration: none;
-            opacity: 0;
-            transform: translateY(12px);
             position: relative;
-            transition: transform var(--t) var(--curve), opacity 0.4s var(--curve);
-        }
-        .jump-card::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            box-shadow: var(--shadow-2);
+            overflow: hidden;
             opacity: 0;
-            pointer-events: none;
-            transition: opacity var(--t) var(--curve);
+            transform: translateY(8px);
+            transition:
+                opacity 0.32s var(--ease-out),
+                transform 0.32s var(--ease-out),
+                box-shadow var(--t) var(--curve);
         }
         .jump-card.show {
             opacity: 1;
             transform: translateY(0);
         }
         .jump-card:hover {
-            transform: translateY(-2px);
-        }
-        .jump-card:hover::after {
-            opacity: 1;
+            box-shadow:
+                0 0 0 1px var(--line-strong),
+                var(--shadow-2);
         }
         .jump-card.touching {
             transform: scale(0.99) !important;
             transition: transform 0.1s var(--curve) !important;
         }
+        .jump-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 0.5px;
+            background: linear-gradient(
+                to right,
+                var(--accent) 0,
+                var(--accent) 8%,
+                transparent 58%,
+                transparent 100%
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            clip-path: inset(50% 0 50% 0);
+            transition: clip-path 0.26s var(--ease-out);
+            pointer-events: none;
+        }
+        .jump-card:hover::before {
+            clip-path: inset(0 0 0 0);
+        }
+        .jump-index {
+            position: absolute;
+            top: 0.88rem;
+            right: 1.05rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.58rem;
+            letter-spacing: 0.12em;
+            color: var(--muted-2);
+            opacity: 0.75;
+            transition:
+                color 0.3s var(--ease-out),
+                opacity 0.3s var(--ease-out);
+            pointer-events: none;
+        }
+        .jump-card:hover .jump-index {
+            color: var(--accent);
+            opacity: 1;
+        }
         .jump-icon-box {
-            flex: 0 0 44px;
-            width: 44px;
-            height: 44px;
-            border-radius: var(--r-icon);
-            background: var(--tint);
+            flex: 0 0 36px;
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            background: transparent;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9rem;
+            font-size: 0.78rem;
             color: var(--ink);
-            transition: background var(--t) var(--curve);
+            position: relative;
+            transition:
+                color 0.3s var(--ease-out),
+                border-color 0.3s var(--ease-out);
         }
         .jump-card:hover .jump-icon-box {
-            background: var(--tint-2);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .jump-icon-box::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(
+                to top right,
+                rgba(var(--accent-rgb), 0.34) 0%,
+                rgba(var(--accent-rgb), 0.20) 42%,
+                rgba(var(--accent-rgb), 0.04) 100%
+            );
+            -webkit-mask-image: radial-gradient(
+                ellipse 135% 135% at 0% 100%,
+                #000 0%,
+                #000 22%,
+                transparent 78%
+            );
+            mask-image: radial-gradient(
+                ellipse 135% 135% at 0% 100%,
+                #000 0%,
+                #000 22%,
+                transparent 78%
+            );
+            opacity: 0;
+            transform: scale(0.5);
+            transform-origin: 0% 100%;
+            transition:
+                opacity 0.3s var(--ease-out),
+                transform 0.42s var(--ease-out);
+            pointer-events: none;
+        }
+        .jump-card:hover .jump-icon-box::before {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .jump-icon-box i {
+            position: relative;
+            z-index: 1;
         }
         .jump-title-wrap {
             flex: 1;
             min-width: 0;
+            padding-right: 1.4rem;
         }
         .jump-name {
-            font-size: 0.92rem;
-            font-weight: 700;
+            font-size: 0.9rem;
+            font-weight: 600;
             color: var(--ink);
-            letter-spacing: -0.01em;
-            line-height: 1.4;
+            letter-spacing: -0.012em;
+            line-height: 1.45;
         }
         .jump-desc {
-            margin-top: 0.2rem;
-            font-size: 0.75rem;
+            margin-top: 0.28rem;
+            font-size: 0.76rem;
             color: var(--muted);
             line-height: 1.6;
             display: -webkit-box;
@@ -438,26 +529,26 @@
             overflow: hidden;
         }
         .jump-link {
-            position: relative;
-            display: inline-block;
-            margin-top: 0.5rem;
-            font-size: 0.74rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--ink-2);
+            letter-spacing: 0.005em;
+            transition: color 0.28s var(--ease-out);
+        }
+        .jump-link svg {
+            width: 12px;
+            height: 12px;
+            transition: transform 0.28s var(--ease-out);
+        }
+        .jump-card:hover .jump-link {
             color: var(--ink);
         }
-        .jump-link::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: -2px;
-            width: 100%;
-            height: 1px;
-            background: currentColor;
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform var(--t) var(--curve);
-        }
-        .jump-card:hover .jump-link::after {
-            transform: scaleX(1);
+        .jump-card:hover .jump-link svg {
+            transform: translateX(4px);
         }
         .products {
             display: grid;
@@ -2107,7 +2198,7 @@
         function renderJumpCards(list) {
             const box = $("jumpCardContainer");
             box.innerHTML = "";
-            (list || []).filter(i => i.enabled !== false).forEach(i => {
+            (list || []).filter(i => i.enabled !== false).forEach((i, idx) => {
                 const a = document.createElement("a");
                 a.href = i.url;
                 a.target = "_blank";
@@ -2116,8 +2207,12 @@
                 a.setAttribute("data-delay", "260");
                 a.setAttribute("onclick", "return handleDelayedClick(this, event);");
                 const iconClass = i.icon && i.icon.includes(" ") ? i.icon : `fas fa-${i.icon || "link"}`;
+                const index = String(idx + 1).padStart(2, "0");
                 a.innerHTML =
-                    `<div class="jump-icon-box"><i class="${iconClass}"></i></div><div class="jump-title-wrap"><h3 class="jump-name">${i.name}</h3><p class="jump-desc">${i.desc}</p><span class="jump-link">立即访问</span></div>`;
+                    `<span class="jump-index">${index}</span>` +
+                    `<div class="jump-icon-box"><i class="${iconClass}"></i></div>` +
+                    `<div class="jump-title-wrap"><h3 class="jump-name">${i.name}</h3><p class="jump-desc">${i.desc}</p>` +
+                    `<span class="jump-link">立即访问<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`;
                 box.appendChild(a);
             });
         }

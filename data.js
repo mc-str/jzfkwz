@@ -77,12 +77,12 @@ window.siteData = {
       "badgeText": "正式版",
       "download": {
         "enabled": true,
-        "url": "https://jzfkc.pages.dev/进度条生成器_1.1.apk",
+        "url": "https://jzfkc.pages.dev/进度条生成器_1.3.apk",
         "platform": "Android",
-        "version": "v1.1",
-        "size": "20.39 MB",
+        "version": "v1.3",
+        "size": "20.35 MB",
         "mode": "auto",
-        "filename": "进度条生成器_1.1.apk"
+        "filename": "进度条生成器_1.3.apk"
       }
     },
     {
@@ -123,6 +123,14 @@ window.siteData = {
       "tag": "GITHUB",
       "url": "https://github.com/mc-str/jzfkwz",
       "enabled": true
+    },
+    {
+      "name": "网站监测",
+      "desc": "实时监测站点可用性与响应状态，随时查看服务运行情况。",
+      "icon": "tower-broadcast",
+      "tag": "MONITOR",
+      "url": "https://jzfks.xyz.ci",
+      "enabled": true
     }
   ],
   "disclaimer": {
@@ -135,7 +143,7 @@ window.siteData = {
   "contacts": [
     {
       "name": "交流群",
-      "url": "https://imgcache.qq.com/club/themes/mobile/middle_page/index.html?url=https%3A%2F%2Fclub.vip.qq.com%2Ftransfer%3Fbundle_name%3Dmini_game_%26page_name%3DMiniGameTaskCenter%26kr_turbo_display%3D1%26kr_min_res_version%3D3350%26new_year_actid%3Dact2026_festival%26act_id%3D10059_3_AwNeJF%26bottom_nav_bar_immersive%3D1%26adtag%3Dpcqrcode%26open_kuikly_info%3D%257B%2522error_url%2522%253A%2522mqqapi%253A%252F%252Fcard%252Fshow_pslcard%253Fsrc_type%253Dinternal%2526version%253D1%2526uin%253D192154505%2526card_type%253Dgroup%2526source%253Dqrcode%2522%257D%26traceDetail%3Dbase64-eyJhcHBpZCI6Im91dHNpZGUiLCJwYWdlX2lkIjoibm90X3FxIn0%253D&qq_aio_chat_type=3",
+      "url": "https://jzfkc.pages.dev/qq.png",
       "icon": "users"
     },
     {
@@ -144,7 +152,5 @@ window.siteData = {
       "icon": "user-tie"
     }
   ],
-  "icp": "萌ICP备20268983号",
-  "icpLink": "https://icp.gov.moe/?keyword=20268983",
   "copyright": "© 2026 矩阵方块"
 };
