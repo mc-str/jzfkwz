@@ -61,6 +61,7 @@
             --accent-rgb: 201, 169, 110;
             --curve: cubic-bezier(0.25, 0.46, 0.45, 0.94);
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --smooth: cubic-bezier(0.4, 0, 0.2, 1);
             --t: 0.28s;
         }
         html[data-theme="dark"] {
@@ -902,10 +903,19 @@
             border-radius: 50%;
             background: var(--accent);
             border: 1.5px solid var(--surface);
-            display: none;
+            opacity: 0;
+            transform: scale(0.6);
+            pointer-events: none;
+            transition: opacity 0.3s var(--curve), transform 0.3s var(--curve);
         }
         .log-btn-fixed .dot.show {
-            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+        .log-btn-fixed.has-new {
+            color: var(--accent);
+            border-color: rgba(var(--accent-rgb), 0.5);
+            box-shadow: 0 3px 12px rgba(var(--accent-rgb), 0.2);
         }
         .browser-warning {
             position: fixed;
@@ -1007,12 +1017,17 @@
         }
         .log-modal-content {
             width: 100%;
-            max-width: 620px;
-            max-height: 80vh;
-            overflow-y: auto;
-            padding: 2rem;
+            max-width: 540px;
+            max-height: 78vh;
+            max-height: min(78vh, 78dvh);
+            padding: 0;
             position: relative;
             text-align: left;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-radius: var(--r-card);
+            animation: modalPop 0.28s var(--ease-out);
         }
         .modal-close {
             position: absolute;
@@ -1027,222 +1042,350 @@
         .modal-close:hover {
             color: var(--ink);
         }
-        .reward-modal-content h3 {
-            font-size: 1.15rem;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            color: var(--ink);
-        }
-        .reward-modal-content>p {
-            margin-top: 0.35rem;
-            color: var(--muted);
-            font-size: 0.78rem;
-        }
-        .qr-container {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-            margin: 1.4rem 0 1rem;
-        }
-        .qr-item {
-            text-align: center;
-        }
-        .qr-item img {
-            width: 132px;
-            height: 132px;
-            border-radius: 14px;
-            border: 1px solid var(--line);
-            background: var(--surface);
-            padding: 6px;
-            object-fit: contain;
-        }
-        .qr-label {
-            margin-top: 0.6rem;
-            font-size: 0.76rem;
-            font-weight: 600;
-            color: var(--ink-2);
-        }
-        .qr-note {
-            font-size: 0.68rem;
-            color: var(--muted-2);
-        }
-        .log-modal-title {
+        .log-header {
+            flex: 0 0 auto;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            padding: 0.78rem 0.7rem 0.78rem 1.1rem;
+            border-bottom: 0.5px solid var(--line);
+            transition: box-shadow 0.2s var(--curve), border-color 0.2s var(--curve);
+        }
+        .log-header.scrolled {
+            border-color: transparent;
+            box-shadow: 0 5px 14px -10px rgba(0, 0, 0, 0.3);
+        }
+        .log-header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: -0.005em;
+            color: var(--ink);
+        }
+        .log-header-title i {
+            color: var(--accent);
+            font-size: 0.76rem;
+        }
+        .log-header-close {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--muted-2);
+            font-family: inherit;
+            font-size: 1.05rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s var(--curve), color 0.2s var(--curve), transform 0.2s var(--curve);
+        }
+        .log-header-close:hover {
+            background: var(--tint);
+            color: var(--ink);
+        }
+        .log-header-close:active {
+            transform: scale(0.9);
+        }
+        .log-header-close:focus,
+        .log-header-close:focus-visible {
+            outline: none;
+        }
+        .log-body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding: 1.1rem;
+            background: linear-gradient(to bottom, rgba(var(--accent-rgb), 0.035), transparent 7rem);
+        }
+        .log-latest {
+            padding: 1rem 1.1rem;
+            background: var(--tint);
+            border: 0.5px solid var(--line-strong);
+            border-radius: 12px;
+            margin-bottom: 0.9rem;
+        }
+        .log-latest-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.7rem;
+            margin-bottom: 0.72rem;
+        }
+        .log-latest-version {
+            display: flex;
+            align-items: baseline;
             gap: 0.5rem;
             font-size: 1.05rem;
             font-weight: 700;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.018em;
             color: var(--ink);
-            margin-bottom: 1.25rem;
+            line-height: 1.2;
         }
-        .log-modal-title i {
-            color: var(--muted);
-            font-size: 0.9rem;
-        }
-        .latest-log-card {
-            padding: 1.15rem 1.25rem;
-            background: var(--tint);
-            border-radius: 14px;
-            margin-bottom: 1rem;
-        }
-        .log-version {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 0.75rem;
-            margin-bottom: 0.5rem;
-        }
-        .log-version .v {
-            font-weight: 700;
-            color: var(--ink);
-            font-size: 0.92rem;
-        }
-        .log-version .v small {
-            font-size: 0.68rem;
+        .log-latest-version small {
+            font-size: 0.56rem;
             font-weight: 600;
-            color: var(--accent);
-            margin-left: 0.35rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--on-ink);
+            background: var(--accent);
+            padding: 0.12rem 0.42rem;
+            border-radius: 4px;
+            line-height: 1.5;
         }
-        .log-version .d {
-            font-size: 0.72rem;
+        .log-latest-date {
+            font-size: 0.66rem;
             color: var(--muted-2);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
         }
-        .log-content {
-            padding-left: 1.1rem;
-        }
-        .log-content li {
-            color: var(--muted);
-            font-size: 0.8rem;
-            line-height: 1.75;
+        .log-latest .log-list {
+            list-style: none;
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 0.5rem;
-            flex-wrap: wrap;
+        }
+        .log-latest .log-list li {
+            font-size: 0.76rem;
+            line-height: 1.7;
+            color: var(--ink-2);
+            animation: itemIn 0.42s var(--ease-out) both;
+            animation-delay: calc(0.05s + var(--j, 0) * 0.045s);
+        }
+        @keyframes itemIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .log-past-item .log-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+        }
+        .log-past-item .log-list li {
+            font-size: 0.74rem;
+            line-height: 1.65;
+            color: var(--muted);
         }
         .log-tag {
             display: inline-flex;
             align-items: center;
-            padding: 0.05rem 0.4rem;
-            font-size: 0.52rem;
-            border-radius: 9px;
-            background: rgba(120, 120, 130, 0.04);
-            color: var(--muted-2);
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-            line-height: 1.5;
+            gap: 0.18rem;
+            margin-left: 0.4rem;
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
             vertical-align: middle;
-            position: relative;
-            z-index: 1;
-            -webkit-backdrop-filter: blur(16px);
-            backdrop-filter: blur(16px);
+            white-space: nowrap;
         }
-        .log-tag--feature { background: rgba(74, 144, 226, 0.07); color: #4a90d9; }
-        .log-tag--ux      { background: rgba(80, 180, 130, 0.07); color: #50b482; }
-        .log-tag--patch   { background: rgba(160, 140, 110, 0.07); color: #a08c6e; }
-        .log-toggle-btn {
+        .log-tag::before {
+            content: "";
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.75;
+        }
+        .log-tag--feature { color: #5b8fd9; }
+        .log-tag--ux      { color: #55a87d; }
+        .log-tag--patch   { color: #a08c6e; }
+        html[data-theme="dark"] .log-tag--feature { color: #7fb3e8; }
+        html[data-theme="dark"] .log-tag--ux      { color: #7fcfa4; }
+        html[data-theme="dark"] .log-tag--patch   { color: #c4b18f; }
+        .log-past-item .log-tag { opacity: 0.7; }
+        .log-past-section {
+            display: flex;
+            flex-direction: column;
+        }
+        .log-past-toggle {
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            justify-content: center;
+            gap: 0.35rem;
             width: 100%;
-            padding: 0.6rem 0.9rem;
+            padding: 0.5rem;
             background: transparent;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            color: var(--ink-2);
-            font-size: 0.78rem;
+            border: 0.5px dashed var(--line-strong);
+            border-radius: 7px;
+            color: var(--muted);
+            font-size: 0.72rem;
             font-family: inherit;
             cursor: pointer;
-            transition: background var(--t) var(--curve), border-color var(--t) var(--curve);
+            transition: border-color 0.2s var(--curve), background 0.2s var(--curve), color 0.2s var(--curve);
         }
-        .log-toggle-btn:hover {
-            background: var(--tint);
-            border-color: var(--muted-2);
+        .log-past-toggle:hover {
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.08);
+            color: var(--ink-2);
         }
-        .history-log-wrap {
+        .log-past-list {
             display: grid;
             grid-template-rows: 0fr;
             opacity: 0;
-            transition: grid-template-rows 0.32s var(--curve), padding-top 0.32s var(--curve), opacity 0.28s var(--curve);
+            padding-top: 0;
+            transition:
+                grid-template-rows 0.46s var(--ease-out),
+                padding-top 0.46s var(--ease-out),
+                opacity 0.28s var(--smooth);
         }
-        .history-log-wrap.show {
+        .log-past-list.show {
             grid-template-rows: 1fr;
-            padding-top: 1.25rem;
             opacity: 1;
+            padding-top: 0.75rem;
         }
-        .history-inner {
+        .log-past-toggle i {
+            transition: transform 0.32s var(--ease-out);
+        }
+        .log-past-toggle[aria-expanded="true"] i {
+            transform: rotate(180deg);
+        }
+        .log-past-inner {
             overflow: hidden;
             min-height: 0;
         }
-        .log-history-item {
-            padding: 1rem 0;
-            margin-bottom: 0.25rem;
+        .log-past-item {
+            position: relative;
+            padding-top: 15px;
+            margin-top: 15px;
         }
-        .log-history-item+.log-history-item {
-            border-top: 1px solid var(--line-soft);
+        .log-past-item:first-child {
+            padding-top: 0;
+            margin-top: 0;
+        }
+        .log-past-item:not(:first-child)::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, var(--line), transparent);
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+        .log-past-item.revealing:not(:first-child)::before {
+            transition: transform 0.9s linear;
+        }
+        .log-past-item.revealed:not(:first-child)::before {
+            transform: scaleX(1);
+        }
+        .log-past-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.7rem;
+            margin-bottom: 0.5rem;
+        }
+        .log-past-version {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+        .log-past-date {
+            font-size: 0.64rem;
+            color: var(--muted-2);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
         .log-tip {
-            font-size: 0.72rem;
+            font-size: 0.66rem;
             color: var(--muted-2);
             text-align: center;
-            margin-top: 1.25rem;
+            margin-top: 0.9rem;
+            letter-spacing: 0.01em;
         }
         .update-tips {
             position: fixed;
-            top: 16px;
+            top: 12px;
             left: 50%;
-            transform: translate(-50%, -10px);
-            width: calc(100% - 32px);
-            max-width: 380px;
-            padding: 1.15rem 1.25rem;
-            border-radius: 18px;
+            transform: translate(-50%, -8px);
+            width: calc(100% - 24px);
+            max-width: 340px;
+            padding: 0.9rem 0.95rem 0.85rem;
+            border-radius: 14px;
             opacity: 0;
             visibility: hidden;
-            transition: all var(--t) var(--curve);
+            transition: opacity 0.28s var(--smooth), transform 0.32s var(--ease-out), visibility 0.28s, box-shadow 0.28s var(--curve);
             z-index: 1002;
+            box-shadow: var(--shadow-2);
         }
         .update-tips.show {
             transform: translate(-50%, 0);
             opacity: 1;
             visibility: visible;
         }
-        .update-tips-header {
+        .update-tips.show:hover {
+            box-shadow: var(--shadow-3);
+        }
+        .update-tips-head {
             display: flex;
-            align-items: baseline;
-            gap: 0.5rem;
+            align-items: center;
+            gap: 0.45rem;
             margin-bottom: 0.5rem;
         }
-        .update-tips-title {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--ink);
-            letter-spacing: -0.01em;
+        .update-tips-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: var(--accent);
+        }
+        .update-tips-badge::before {
+            content: "";
+            width: 5.5px;
+            height: 5.5px;
+            border-radius: 50%;
+            background: var(--accent);
         }
         .update-tips-version {
-            font-size: 0.68rem;
-            color: var(--muted);
-            letter-spacing: 0.02em;
+            margin-left: auto;
+            font-size: 0.64rem;
+            color: var(--muted-2);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
         }
         .update-tips-content {
-            font-size: 0.78rem;
-            color: var(--muted);
-            line-height: 1.7;
-            margin-bottom: 1.1rem;
+            font-size: 0.72rem;
+            color: var(--ink-2);
+            line-height: 1.65;
+            margin-bottom: 0.8rem;
+            max-height: 4.9em;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .update-tips-content > div {
+            animation: itemIn 0.36s var(--ease-out) both;
+            animation-delay: calc(0.08s + var(--j, 0) * 0.045s);
+        }
+        .update-tips-content .tip-tag {
+            color: var(--muted-2);
+            font-size: 0.64rem;
+            margin-left: 0.22rem;
         }
         .update-tips-btns {
             display: flex;
-            gap: 0.6rem;
+            gap: 0.45rem;
             justify-content: flex-end;
         }
         .update-tips-btn {
-            padding: 0.4rem 0.95rem;
+            padding: 0.28rem 0.78rem;
             border-radius: var(--r-pill);
-            font-size: 0.76rem;
+            font-size: 0.68rem;
             font-family: inherit;
             cursor: pointer;
-            border: 1px solid transparent;
-            transition: all var(--t) var(--curve);
+            border: 0.5px solid transparent;
+            transition: transform 0.2s var(--curve), background 0.2s var(--curve), border-color 0.2s var(--curve), color 0.2s var(--curve);
         }
         .update-tips-btn-later {
             background: transparent;
@@ -1260,18 +1403,19 @@
         .update-tips-btn-detail:hover {
             background: var(--ink-hover);
         }
-        .update-tips-close {
-            position: absolute;
-            top: 0.75rem;
-            right: 1rem;
-            font-size: 1.1rem;
-            line-height: 1;
-            color: var(--muted-2);
-            cursor: pointer;
-            transition: color var(--t) var(--curve);
+        @media (hover: hover) {
+            .log-header-close:hover { background: var(--tint); }
+            .update-tips-btn:hover { transform: translateY(-1px); }
+            .update-tips-btn:active { transform: scale(0.96); }
         }
-        .update-tips-close:hover {
-            color: var(--ink);
+        @media (max-width: 640px) {
+            .log-header { padding: 0.7rem 0.6rem 0.7rem 0.95rem; }
+            .log-body { padding: 0.95rem; }
+            .log-latest { padding: 0.9rem 0.95rem; }
+            .update-tips { top: 10px; padding: 0.82rem 0.88rem 0.78rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .log-past-item:not(:first-child)::before { transform: scaleX(1); }
         }
         .load-error {
             text-align: center;
@@ -2135,14 +2279,20 @@
             <p style="font-size:0.68rem;color:var(--muted-2)">您的支持是我们持续更新的动力</p>
         </div>
     </div>
-    <div id="ulm" class="modal update-log-modal">
+    <div id="ulm" class="modal update-log-modal" role="dialog" aria-modal="true" aria-labelledby="ulmTitle">
         <div class="log-modal-content glass">
-            <span class="modal-close log-modal-close">&times;</span>
-            <h3 class="log-modal-title"><i class="fas fa-history"></i> 版本更新日志</h3>
-            <div id="llc" class="latest-log-card"></div>
-            <button class="log-toggle-btn" id="ltb"><i class="fas fa-chevron-down"></i> 查看往期更新</button>
-            <div class="history-log-wrap" id="hlw"></div>
-            <p class="log-tip">已查看最新更新，提示点已自动关闭</p>
+            <div class="log-header">
+                <div class="log-header-title" id="ulmTitle"><i class="fas fa-history" aria-hidden="true"></i> 版本更新日志</div>
+                <button class="log-header-close" aria-label="关闭">&times;</button>
+            </div>
+            <div class="log-body">
+                <div id="llc" class="log-latest"></div>
+                <div class="log-past-section">
+                    <button class="log-past-toggle" id="ltb" aria-expanded="false"><i class="fas fa-chevron-down" aria-hidden="true"></i> 查看往期更新</button>
+                    <div class="log-past-list" id="hlw"></div>
+                </div>
+                <p class="log-tip">已查看最新更新，提示点已自动关闭</p>
+            </div>
         </div>
     </div>
     <div id="dm" class="modal disclaimer-modal">
@@ -2155,11 +2305,16 @@
             <div class="dm-actions"><button type="button" class="dm-btn dm-btn-ghost" id="dmCancel">取消</button><button type="button" class="dm-btn dm-btn-primary" id="dmOk" disabled>同意并继续</button></div>
         </div>
     </div>
-    <div class="update-tips glass" id="ut">
-        <span class="update-tips-close" id="utc">&times;</span>
-        <div class="update-tips-header"><span class="update-tips-title">版本更新</span><span class="update-tips-version" id="utv">v1.0.0</span></div>
+    <div class="update-tips glass" id="ut" role="status" aria-live="polite">
+        <div class="update-tips-head">
+            <span class="update-tips-badge">版本更新</span>
+            <span class="update-tips-version" id="utv">v1.0.0</span>
+        </div>
         <div class="update-tips-content" id="utc-content"></div>
-        <div class="update-tips-btns"><button class="update-tips-btn update-tips-btn-later" id="utbl">稍后查看</button><button class="update-tips-btn update-tips-btn-detail" id="utbd">查看详情</button></div>
+        <div class="update-tips-btns">
+            <button class="update-tips-btn update-tips-btn-later" id="utbl">稍后</button>
+            <button class="update-tips-btn update-tips-btn-detail" id="utbd">查看详情</button>
+        </div>
     </div>
     <div class="cache-toast" id="cacheToast" role="status" aria-live="polite">已清理缓存</div>
     <script src="data.js" defer></script>
@@ -2342,67 +2497,212 @@
             btn.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             requestScrollUpdate();
         })();
-        (function() {
+        (function () {
+            const $ = id => document.getElementById(id);
             const m = $("ulm"),
+                logHeader = m.querySelector(".log-header"),
+                logBody = m.querySelector(".log-body"),
                 dot = $("rd"),
                 lL = $("llc"),
                 hL = $("hlw"),
                 tB = $("ltb"),
+                lbf = $("lbf"),
                 tips = $("ut"),
                 tipsV = $("utv"),
                 tipsC = $("utc-content"),
-                saved = localStorage.getItem("uLV"),
-                historyOpen = localStorage.getItem("lHS") === "show";
+                tipsDetail = $("utbd"),
+                tipsLater = $("utbl");
+
+            let lastFocus = null;
+            let closeTimer = null;
+
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+            const TAG_CLASS = { "功能更新": "feature", "体验优化": "ux" };
+            const tagClass = tag => TAG_CLASS[tag] || "patch";
+            const itemHtml = (item, index) =>
+                `<li style="--j:${index}">${esc(item.text)}<span class="log-tag log-tag--${tagClass(item.tag)}">${esc(item.tag)}</span></li>`;
+            const listHtml = arr => `<ul class="log-list">${arr.map(itemHtml).join("")}</ul>`;
+
+            function updateLogHeader() {
+                logHeader.classList.toggle("scrolled", logBody.scrollTop > 4);
+            }
+            logBody.addEventListener("scroll", updateLogHeader, { passive: true });
+
+            const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+            const pastObserver = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting && entry.intersectionRatio < 0.95) return;
+                    entry.target.classList.remove("reveal");
+                    entry.target.classList.add("revealing", "revealed");
+                    pastObserver.unobserve(entry.target);
+                });
+            }, { root: logBody, threshold: [0, 0.95, 1] });
+
+            function preparePastItems() {
+                hL.querySelectorAll(".log-past-item").forEach(item => {
+                    pastObserver.unobserve(item);
+                    item.classList.remove("revealing", "revealed");
+                    item.classList.toggle("reveal", !reduceMotionQuery.matches);
+                });
+            }
+            function observePastItems() {
+                if (reduceMotionQuery.matches) return;
+                hL.querySelectorAll(".log-past-item.reveal:not(.revealed)").forEach(item => pastObserver.observe(item));
+            }
 
             function renderLog() {
                 if (!window.logData) return;
-                const { logs } = window.logData;
-
-                const itemHtml = (item) =>
-                    `<li>${item.text}<span class="log-tag log-tag--${item.tag === '功能更新' ? 'feature' : item.tag === '体验优化' ? 'ux' : 'patch'}">${item.tag}</span></li>`;
-                const listHtml = (arr) => arr.map(itemHtml).join('');
-
+                const logs = window.logData.logs || [];
+                if (!logs.length) {
+                    lL.innerHTML = '<p class="log-tip" style="margin:0">暂无更新记录</p>';
+                    tB.style.display = "none";
+                    hL.innerHTML = "";
+                    return;
+                }
+                const latest = logs[0];
                 lL.innerHTML =
-                    `<div class="log-version"><span class="v">${logs[0].version}<small>最新</small></span><span class="d">${logs[0].date}</span></div><ul class="log-content">${listHtml(logs[0].content)}</ul>`;
+                    `<div class="log-latest-head">
+                        <div class="log-latest-version">${esc(latest.version)}<small>最新</small></div>
+                        <div class="log-latest-date">${esc(latest.date)}</div>
+                    </div>
+                    ${listHtml(latest.content)}`;
 
-                if (logs.length <= 1) { hL.innerHTML = '<p class="log-tip">暂无往期更新</p>';
-                    tB.style.display = "none"; return; }
-                hL.innerHTML = '<div class="history-inner">' + logs.slice(1).map(i =>
-                    `<div class="log-history-item"><div class="log-version"><span class="v">${i.version}</span><span class="d">${i.date}</span></div><ul class="log-content">${listHtml(i.content)}</ul></div>`
-                    ).join("") + "</div>";
+                const pastLogs = logs.slice(1);
+                if (!pastLogs.length) {
+                    hL.innerHTML = '<div class="log-past-inner"><p class="log-tip" style="margin:0">暂无往期更新</p></div>';
+                    tB.style.display = "none";
+                    return;
+                }
+                hL.innerHTML = '<div class="log-past-inner">' + pastLogs.map(i =>
+                    `<div class="log-past-item">
+                        <div class="log-past-head">
+                            <div class="log-past-version">${esc(i.version)}</div>
+                            <div class="log-past-date">${esc(i.date)}</div>
+                        </div>
+                        ${listHtml(i.content)}
+                    </div>`).join("") + "</div>";
 
-                if (historyOpen) { hL.classList.add("show");
-                    tB.innerHTML = '<i class="fas fa-chevron-up"></i> 收起往期更新'; }
+                const setToggle = open => {
+                    tB.innerHTML = open
+                        ? '<i class="fas fa-chevron-up" aria-hidden="true"></i> 收起往期更新'
+                        : '<i class="fas fa-chevron-down" aria-hidden="true"></i> 查看往期更新';
+                };
+                const syncToggle = () => {
+                    const open = hL.classList.contains("show");
+                    tB.setAttribute("aria-expanded", String(open));
+                    setToggle(open);
+                };
+                tB.onclick = () => {
+                    const open = hL.classList.toggle("show");
+                    syncToggle();
+                    try { localStorage.setItem("lHS", open ? "show" : "hide"); } catch (e) {}
+                    tB.focus();
+                    preparePastItems();
+                    if (open) observePastItems();
+                };
+                let historyOpen = false;
+                try { historyOpen = localStorage.getItem("lHS") === "show"; } catch (e) {}
+                if (historyOpen) hL.classList.add("show");
+                syncToggle();
+                preparePastItems();
             }
+
+            /* Tab / Shift+Tab 限制在弹窗内循环 */
+            m.addEventListener("keydown", e => {
+                if (e.key !== "Tab") return;
+                const items = Array.from(
+                    m.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+                ).filter(b => !b.disabled && b.offsetParent !== null);
+                if (!items.length) return;
+                const first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            });
 
             function openLogModal() {
-                openModal(m);
+                lastFocus = document.activeElement;
+                clearTimeout(closeTimer);
+                lL.querySelectorAll(".log-latest .log-list li").forEach(item => {
+                    item.style.animation = "none";
+                    void item.offsetWidth;
+                    item.style.animation = "";
+                });
+                m.classList.remove("hiding");
+                m.classList.add("show");
+                lockScroll();
+                requestAnimationFrame(updateLogHeader);
+                observePastItems();
                 dot.classList.remove("show");
-                tips.classList.remove("show");
-                if (window.logData) localStorage.setItem("uLV", window.logData.latestVersion);
+                lbf.classList.remove("has-new");
+                hideTips();
+                try { if (window.logData) localStorage.setItem("uLV", window.logData.latestVersion); } catch (e) {}
+                setTimeout(() => {
+                    const c = m.querySelector(".log-header-close");
+                    if (c) c.focus();
+                }, 50);
             }
-            tB.onclick = () => {
-                const open = hL.classList.toggle("show");
-                tB.innerHTML = open ? '<i class="fas fa-chevron-up"></i> 收起往期更新' :
-                    '<i class="fas fa-chevron-down"></i> 查看往期更新';
-                localStorage.setItem("lHS", open ? "show" : "hide");
-            };
-            $("lbf").onclick = openLogModal;
-            $("utbd").onclick = () => { tips.classList.remove("show");
-                openLogModal(); };
-            $("utbl").onclick = () => tips.classList.remove("show");
-            $("utc").onclick = () => tips.classList.remove("show");
-            document.addEventListener("keydown", e => { if (e.key !== "Escape") return;
-                document.querySelectorAll(".modal.show").forEach(el => closeModal(el));
-                tips.classList.remove("show"); });
+            function closeLogModal() {
+                if (!m.classList.contains("show")) return;
+                m.classList.add("hiding");
+                clearTimeout(closeTimer);
+                closeTimer = setTimeout(() => {
+                    m.classList.remove("show", "hiding");
+                    if (!document.querySelector(".modal.show")) unlockScroll();
+                    if (lastFocus && typeof lastFocus.focus === "function") {
+                        lastFocus.focus();
+                        lastFocus = null;
+                    }
+                }, 260);
+            }
+
+            m.addEventListener("click", e => {
+                if (e.target === m || e.target.closest(".log-header-close")) closeLogModal();
+            });
+
+            lbf.onclick = openLogModal;
+            tipsDetail.onclick = () => { hideTips(); openLogModal(); };
+            tipsLater.onclick = hideTips;
+
+            /* 提示浮层自动淡出，悬停暂停、移出继续 */
+            const TIP_DURATION = 9000;
+            let tipTimer = null;
+            function hideTips() {
+                clearTimeout(tipTimer);
+                tipTimer = null;
+                tips.classList.remove("show");
+            }
+            function scheduleTipHide() {
+                clearTimeout(tipTimer);
+                tipTimer = setTimeout(hideTips, TIP_DURATION);
+            }
+            tips.addEventListener("mouseenter", () => clearTimeout(tipTimer));
+            tips.addEventListener("mouseleave", () => {
+                if (tips.classList.contains("show")) scheduleTipHide();
+            });
+
             function init() {
                 if (!window.logData) return;
                 renderLog();
+                let saved = null;
+                try { saved = localStorage.getItem("uLV"); } catch (e) {}
                 if (!saved || saved !== window.logData.latestVersion) {
                     dot.classList.add("show");
-                    setTimeout(() => { tipsV.textContent = window.logData.latestVersion;
-                        tipsC.textContent = window.logData.logs[0].content.map(i => `· ${i.text} ${i.tag}`).join('；');
-                        tips.classList.add("show"); }, 900);
+                    lbf.classList.add("has-new");
+                    setTimeout(() => {
+                        tipsV.textContent = window.logData.latestVersion;
+                        tipsC.innerHTML = window.logData.logs[0].content
+                            .map((i, index) => `<div style="--j:${index}">· ${esc(i.text)}<span class="tip-tag">${esc(i.tag)}</span></div>`)
+                            .join("");
+                        tips.classList.add("show");
+                        scheduleTipHide();
+                    }, 900);
                 }
             }
             window.__initUpdateLog = init;

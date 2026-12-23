@@ -86,8 +86,8 @@ window.siteData = {
       }
     },
     {
-      "name": "粒子模拟器",
-      "desc": "3D 粒子可视化，方便调试效果。",
+      "name": "公告栏编辑器",
+      "desc": "内置游戏内公告栏模拟效果预览，一键生成公告栏指令，操作简单，轻松编辑公告显示效果。",
       "icon": null,
       "badge": "unreleased",
       "badgeText": "未发布",
@@ -129,7 +129,7 @@ window.siteData = {
       "desc": "实时监测站点可用性与响应状态，随时查看服务运行情况。",
       "icon": "tower-broadcast",
       "tag": "MONITOR",
-      "url": "https://jzfks.xyz.ci",
+      "url": "http://jzfks.xyz.ci",
       "enabled": true
     }
   ],
